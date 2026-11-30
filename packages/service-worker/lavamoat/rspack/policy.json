@@ -3346,7 +3346,6 @@
         "process.env.SENTRY_DSN": true
       },
       "packages": {
-        "@rsbuild/plugin-node-polyfill>process": true,
         "webextension-polyfill": true
       }
     },
