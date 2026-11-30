@@ -24,6 +24,15 @@ export type CoreApiKeys = Partial<Record<CoreApiKeyService, string>>;
 
 let cachedKeys: CoreApiKeys = {};
 let loadingPromise: Promise<CoreApiKeys> | undefined;
+let loadGate: Promise<unknown> | undefined;
+
+/**
+ * Must be called before the first `loadCoreApiKeys()`. Delays the storage read
+ * (not listener registration) until the promise settles.
+ */
+export const delayCoreApiKeysLoad = (until: Promise<unknown>): void => {
+  loadGate = until.catch(() => undefined);
+};
 
 export const parseCoreApiKeys = (value: unknown): CoreApiKeys => {
   if (!value || typeof value !== 'object') {
@@ -64,8 +73,9 @@ export const loadCoreApiKeys = (): Promise<CoreApiKeys> => {
     }
   });
 
-  loadingPromise = storage.local
-    .get(CORE_API_KEYS_STORAGE_KEY)
+  const read = () => storage.local.get(CORE_API_KEYS_STORAGE_KEY);
+
+  loadingPromise = (loadGate ? loadGate.then(read) : read())
     .then((result) => {
       // A write that lands while `get` is in flight is newer than its result.
       if (!changedBeforeLoad) {

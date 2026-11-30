@@ -1,5 +1,5 @@
 // initialize sentry first to enable error collection
-import { initI18n, loadCoreApiKeys } from '@core/common';
+import { delayCoreApiKeysLoad, initI18n, loadCoreApiKeys } from '@core/common';
 import Big from 'big.js';
 import 'reflect-metadata';
 import { container } from 'tsyringe';
@@ -14,7 +14,7 @@ Big.NE = -18;
 initI18n();
 
 if (process.env.DEV_CORE_API_KEYS_FILE) {
-  await seedDevCoreApiKeys(process.env.DEV_CORE_API_KEYS_FILE);
+  delayCoreApiKeysLoad(seedDevCoreApiKeys(process.env.DEV_CORE_API_KEYS_FILE));
 }
 
 loadCoreApiKeys();
