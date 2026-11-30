@@ -52,6 +52,21 @@ describe('utils/coreApiKeys', () => {
     expect(get).toHaveBeenCalledWith('core.api-keys');
   });
 
+  it('waits for the load gate before reading storage', async () => {
+    get.mockResolvedValue({ 'core.api-keys': { markr: 'markr-token' } });
+    let release: () => void = () => undefined;
+    const { delayCoreApiKeysLoad, loadCoreApiKeys } = loadModule();
+    delayCoreApiKeysLoad(new Promise<void>((resolve) => (release = resolve)));
+
+    const loading = loadCoreApiKeys();
+    await Promise.resolve();
+    expect(get).not.toHaveBeenCalled();
+
+    release();
+    await expect(loading).resolves.toEqual({ markr: 'markr-token' });
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
   it('ignores blank, non-string and unknown entries', async () => {
     get.mockResolvedValue({
       'core.api-keys': {

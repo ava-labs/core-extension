@@ -19,6 +19,11 @@ export default ({ generateLavaMoatPolicy }: CommonConfigOptions) =>
     const distSubdirectory = 'dist';
 
     return {
+      source: {
+        define: {
+          'process.env.DEV_CORE_API_KEYS_FILE': JSON.stringify(''),
+        },
+      },
       environments: {
         'web-worker': {
           source: {
