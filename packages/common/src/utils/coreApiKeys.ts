@@ -25,7 +25,7 @@ export type CoreApiKeys = Partial<Record<CoreApiKeyService, string>>;
 let cachedKeys: CoreApiKeys = {};
 let loadingPromise: Promise<CoreApiKeys> | undefined;
 
-const parseCoreApiKeys = (value: unknown): CoreApiKeys => {
+export const parseCoreApiKeys = (value: unknown): CoreApiKeys => {
   if (!value || typeof value !== 'object') {
     return {};
   }

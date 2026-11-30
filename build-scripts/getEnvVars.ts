@@ -50,3 +50,29 @@ export const getEnvVars = (mode: 'dev' | 'production') => {
       {},
     );
 };
+
+const DEV_CORE_API_KEY_ENV_VARS = {
+  proxy: 'CORE_PROXY_API_KEY',
+  glacier: 'GLACIER_API_KEY',
+  markr: 'MARKR_API_TOKEN',
+  idService: 'ID_SERVICE_API_KEY',
+} as const;
+
+export const getDevCoreApiKeys = () => {
+  const { parsed } = loadEnv({
+    cwd: path.resolve(__dirname, '..'),
+    mode: 'dev',
+  });
+
+  return Object.entries(DEV_CORE_API_KEY_ENV_VARS).reduce<
+    Record<string, string>
+  >((keys, [service, envVar]) => {
+    const value = parsed[envVar]?.trim();
+
+    if (value) {
+      keys[service] = value;
+    }
+
+    return keys;
+  }, {});
+};
