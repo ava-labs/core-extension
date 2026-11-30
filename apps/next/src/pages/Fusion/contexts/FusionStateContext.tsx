@@ -75,6 +75,7 @@ import { useMinimalQuote } from './hooks/useMinimalQuote';
 import { useRecurringSwapState } from './RecurringSwapContext';
 import { isAvalancheCctRoute } from '../lib/isAvalancheCctRoute';
 import { TransferProgressLink } from '../components/TransferProgressLink';
+import { TransferManagerContext } from './TransferManagerContext';
 
 const CROSS_CHAIN_PENDING_TOAST_ID = 'cross-chain-transfer-pending';
 // No transfer status update dismisses this toast; matches the error toast duration.
@@ -144,6 +145,10 @@ export const FusionStateContextProvider: FC<{ children: ReactNode }> = ({
   );
 
   const { manager, error: initializationError } = useTransferManager();
+  const transferManagerContextValue = useMemo(
+    () => ({ manager, error: initializationError }),
+    [manager, initializationError],
+  );
   const supportedChainsMap = useSupportedChainsMap(manager);
   const sourceTokenList = useSwapSourceTokenList(supportedChainsMap);
   const sourceToken = useSwapSourceToken(sourceTokenList, fromId);
@@ -784,7 +789,9 @@ export const FusionStateContextProvider: FC<{ children: ReactNode }> = ({
         hypercoreAbstractionMode,
       }}
     >
-      {children}
+      <TransferManagerContext.Provider value={transferManagerContextValue}>
+        {children}
+      </TransferManagerContext.Provider>
     </FusionStateContext.Provider>
   );
 };

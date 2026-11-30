@@ -2,7 +2,7 @@ import {
   createTransferManager,
   type TransferManager,
 } from '@avalabs/fusion-sdk';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useFeatureFlagContext } from '@core/ui';
 import { hasAtLeastOneElement, getEnabledTransferServices } from '@core/common';
@@ -11,21 +11,36 @@ import { useSigners } from './useSigners';
 import { useTransferEnvironment } from './useTransferEnvironment';
 import { useTransferServiceInitializers } from './useTransferServiceInitializers';
 
-export const useTransferManager = () => {
+type ManagerState = {
+  key: string;
+  manager?: TransferManager;
+  error: boolean;
+};
+
+export const useTransferManager = ({ enabled = true } = {}) => {
   const { featureFlags } = useFeatureFlagContext();
-  const [manager, setManager] = useState<TransferManager>();
-  const [error, setError] = useState(false);
+  const [state, setState] = useState<ManagerState>();
 
   const signers = useSigners();
   const environment = useTransferEnvironment();
   const enabledServices = getEnabledTransferServices(featureFlags);
-  const serviceInitializers = useTransferServiceInitializers(
-    enabledServices,
-    signers,
-  );
+  const { serviceInitializers, capabilitySignature } =
+    useTransferServiceInitializers(enabledServices, signers);
+
+  const serviceInitializersRef = useRef(serviceInitializers);
+  serviceInitializersRef.current = serviceInitializers;
+
+  const hasInitializers = hasAtLeastOneElement(serviceInitializers);
+  const key =
+    enabled && environment && hasInitializers
+      ? `${environment}:${enabledServices.join(',')}:${capabilitySignature}`
+      : undefined;
 
   useEffect(() => {
-    if (!environment || !hasAtLeastOneElement(serviceInitializers)) {
+    const initializers = serviceInitializersRef.current;
+
+    if (!key || !environment || !hasAtLeastOneElement(initializers)) {
+      setState(undefined);
       return;
     }
 
@@ -35,29 +50,33 @@ export const useTransferManager = () => {
 
     createTransferManager({
       environment,
-      serviceInitializers,
+      serviceInitializers: initializers,
     })
       .then((_manager) => {
         if (aborted) return;
 
-        setManager(_manager);
-        setError(false);
+        setState({ key, manager: _manager, error: false });
       })
       .catch((err) => {
         if (aborted) return;
 
-        setManager(undefined);
-        setError(true);
+        setState({
+          key,
+          manager: undefined,
+          error: true,
+        });
         console.error('[useTransferManager]', err);
       });
 
     return () => {
       aborted = true;
     };
-  }, [environment, serviceInitializers]);
+  }, [key, environment]);
+
+  const current = key !== undefined && state?.key === key ? state : undefined;
 
   return {
-    manager,
-    error,
+    manager: current?.manager,
+    error: current?.error ?? false,
   };
 };
