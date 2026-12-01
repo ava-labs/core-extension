@@ -127,7 +127,7 @@ export class TokenPricesService {
     address: string,
     network: NetworkWithCaipId,
   ): Promise<Record<string, number | null>> {
-    const normalizedAddress = normalizeTokenAddress(address, network);
+    const normalizedAddress = normalizeTokenAddress(address, network.caipId);
     const tokenId = `${network.caipId}-${normalizedAddress}`;
 
     const tokens = await this.getPriceChangesData();
