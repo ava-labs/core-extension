@@ -152,6 +152,9 @@ jest.mock('./hooks', () => ({
   useSwapSourceToken: () => SOURCE_TOKEN,
   useBridgeableTargetTokenList: () => BRIDGEABLE,
   useSwapTargetToken: () => TARGET_TOKEN,
+  useProvisionalTargetToken: () => undefined,
+  useEffectiveTargetToken: ({ targetToken }: { targetToken: unknown }) =>
+    targetToken,
   useSlippageTolerance: () => SLIPPAGE,
   useCreateRecurringSwap: () => RECURRING_CREATE,
   useRecurringEligibility: () => RECURRING_ELIGIBILITY,
