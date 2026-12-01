@@ -12,13 +12,23 @@ export const useSupportedChainsMap = (manager?: TransferManager) => {
       return;
     }
 
+    let cancelled = false;
+
     manager
       .getSupportedChains()
-      .then(setChainsMap)
+      .then((result) => {
+        if (!cancelled) setChainsMap(result);
+      })
       .catch(() => {
+        if (cancelled) return;
+
         console.error('Error getting supported chains');
         setChainsMap(EMPTY_MAP);
       });
+
+    return () => {
+      cancelled = true;
+    };
   }, [manager]);
 
   return chainsMap;
