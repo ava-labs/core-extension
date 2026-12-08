@@ -14,8 +14,8 @@
     "typecheck": "yarn tsc --skipLibCheck --noEmit"
   },
   "dependencies": {
-    "@avalabs/evm-module": "0.0.0-CP-15260-20261208103252",
-    "@avalabs/svm-module": "0.0.0-CP-15260-20261208103252",
+    "@avalabs/evm-module": "0.0.0-CP-15260-20261208120640",
+    "@avalabs/svm-module": "0.0.0-CP-15260-20261208120640",
     "@core/common": "workspace:*",
     "@core/messaging": "workspace:*",
     "@core/types": "workspace:*",
