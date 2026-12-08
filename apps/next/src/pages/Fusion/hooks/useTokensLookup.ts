@@ -131,8 +131,25 @@ export const useTokensLookup = (
     )
     .join('|');
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const stableRequests = useMemo(() => requests, [requestsSignature]);
+  // Coalesce by CAIP id so a caller passing the same network across several
+  // entries can't silently drop earlier addresses: everything downstream is
+  // keyed by caipId, so duplicate networks would otherwise overwrite each other.
+  const stableRequests = useMemo(() => {
+    const byCaipId = new Map<string, TokensLookupRequest>();
+
+    for (const { network, addresses } of requests) {
+      const existing = byCaipId.get(network.caipId);
+
+      if (existing) {
+        existing.addresses = [...existing.addresses, ...addresses];
+      } else {
+        byCaipId.set(network.caipId, { network, addresses: [...addresses] });
+      }
+    }
+
+    return [...byCaipId.values()];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestsSignature]);
 
   const networks = useMemo(
     () => stableRequests.map(({ network }) => network),
@@ -228,7 +245,11 @@ export const useTokensLookup = (
       return {
         queryKey,
         enabled: enabled && unresolved.length > 0,
-        staleTime: Infinity,
+        // A fully-resolved result never changes, so keep it fresh forever; but a
+        // result that still has failed addresses (retries exhausted) must stay
+        // stale so a remount or refocus retries it once the backend recovers.
+        staleTime: (query) =>
+          query.state.data?.failedAddresses.length ? 0 : Infinity,
         placeholderData: keepPreviousData,
         queryFn: async ({
           signal,
