@@ -234,17 +234,28 @@ export class TokenManagerService {
       return { tokens: found, failedAddresses: [] };
     }
 
+    // The aggregator client has no default timeout, so bound the request and
+    // abort a hung connection rather than letting it stall the caller forever.
+    const controller = new AbortController();
+    const timeout = setTimeout(
+      () => controller.abort(),
+      TOKEN_LOOKUP_TIMEOUT_MS,
+    );
+
     const response = await postV1TokenLookup<true>({
       client: tokenAggregatorApiClient,
       throwOnError: true,
+      signal: controller.signal,
       body: { tokens: missing.map((address) => ({ caip2Id, address })) },
-    }).catch((err) => {
-      if (found.length === 0) {
-        throw err;
-      }
+    })
+      .catch((err) => {
+        if (found.length === 0) {
+          throw err;
+        }
 
-      return null;
-    });
+        return null;
+      })
+      .finally(() => clearTimeout(timeout));
 
     if (!response) {
       return { tokens: found, failedAddresses: missing };

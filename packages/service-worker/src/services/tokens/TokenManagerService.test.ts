@@ -531,5 +531,33 @@ describe('TokenManagerService', () => {
         'down',
       );
     });
+
+    it('aborts a stalled request after the timeout and reports it as failed', async () => {
+      jest.useFakeTimers();
+      try {
+        jest
+          .mocked(postV1TokenLookup)
+          .mockResolvedValueOnce(response({ 'opaque-key-1': info() }));
+        await service.lookupTokens(caip2Id, ['0xabc']);
+
+        jest.mocked(postV1TokenLookup).mockImplementationOnce(
+          ({ signal }: any) =>
+            new Promise((_resolve, reject) => {
+              signal.addEventListener('abort', () =>
+                reject(new Error('aborted')),
+              );
+            }) as any,
+        );
+
+        const pending = service.lookupTokens(caip2Id, ['0xabc', '0xdef']);
+        jest.advanceTimersByTime(5_000);
+        const { tokens, failedAddresses } = await pending;
+
+        expect(tokens.map((token) => token.address)).toEqual(['0xabc']);
+        expect(failedAddresses).toEqual(['0xdef']);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
   });
 });
