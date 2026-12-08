@@ -16,10 +16,14 @@ export type TokenAmountInfo = {
 
 export const useSwappedTokens = (
   transfer: Transfer,
-): { tokens: TokenAmountInfo[]; isPending: boolean } => {
+): {
+  tokens: TokenAmountInfo[];
+  pendingRows: TokenAmountInfo['type'][];
+  isPending: boolean;
+} => {
   const { tokensByChainId, isPending } = useTransferTokensLookup(transfer);
 
-  const tokens = useMemo(() => {
+  const { tokens, missingPrimaryRows } = useMemo(() => {
     const inputToken = lookupTokenByAssetInfo(
       tokensByChainId[transfer.sourceChain.chainId] ?? [],
       transfer.sourceAsset,
@@ -63,7 +67,7 @@ export const useSwappedTokens = (
         : undefined;
     });
 
-    return [input, output, ...fees]
+    const rows = [input, output, ...fees]
       .filter(isNotNullish)
       .reduce((lookup, info) => {
         const existing = lookup.get(info.tokenId);
@@ -81,9 +85,26 @@ export const useSwappedTokens = (
       .values()
       .toArray()
       .toSorted(paidFirst);
+
+    // Track the source and destination rows specifically: fee rows are also
+    // `paid`, so a resolved fee must not stand in for an unresolved source
+    // asset and suppress its loading placeholder.
+    const missing: TokenAmountInfo['type'][] = [];
+    if (!input) {
+      missing.push('paid');
+    }
+    if (!output) {
+      missing.push('received');
+    }
+
+    return { tokens: rows, missingPrimaryRows: missing };
   }, [transfer, tokensByChainId]);
 
-  return { tokens, isPending };
+  return {
+    tokens,
+    pendingRows: isPending ? missingPrimaryRows : [],
+    isPending,
+  };
 };
 
 const paidFirst = (a: TokenAmountInfo, b: TokenAmountInfo) => {

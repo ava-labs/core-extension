@@ -24,8 +24,8 @@ const row = (type: 'paid' | 'received', symbol: string) =>
   }) as never;
 
 describe('SwappedTokenRows', () => {
-  it('shows a skeleton per row while nothing has resolved', () => {
-    render(<SwappedTokenRows tokens={[]} isPending />);
+  it('renders a skeleton for each pending row', () => {
+    render(<SwappedTokenRows tokens={[]} pendingRows={['paid', 'received']} />);
 
     expect(
       screen.getByTestId('fusion-transfer-summary-skeleton-paid'),
@@ -35,8 +35,30 @@ describe('SwappedTokenRows', () => {
     ).toBeTruthy();
   });
 
-  it('keeps a skeleton for the still-missing row when partially resolved', () => {
-    render(<SwappedTokenRows tokens={[row('paid', 'AAA')]} isPending />);
+  it('keeps the source (paid) skeleton even when a fee paid row is resolved', () => {
+    render(
+      <SwappedTokenRows
+        tokens={[row('paid', 'FEE')]}
+        pendingRows={['paid', 'received']}
+      />,
+    );
+
+    expect(screen.getByText('FEE')).toBeTruthy();
+    expect(
+      screen.getByTestId('fusion-transfer-summary-skeleton-paid'),
+    ).toBeTruthy();
+    expect(
+      screen.getByTestId('fusion-transfer-summary-skeleton-received'),
+    ).toBeTruthy();
+  });
+
+  it('drops the skeleton for a resolved primary row', () => {
+    render(
+      <SwappedTokenRows
+        tokens={[row('paid', 'AAA')]}
+        pendingRows={['received']}
+      />,
+    );
 
     expect(screen.getByText('AAA')).toBeTruthy();
     expect(
@@ -47,22 +69,16 @@ describe('SwappedTokenRows', () => {
     ).toBeTruthy();
   });
 
-  it('renders only the resolved rows once completed', () => {
+  it('renders only the resolved rows when nothing is pending', () => {
     render(
       <SwappedTokenRows
         tokens={[row('paid', 'AAA'), row('received', 'BBB')]}
-        isPending={false}
+        pendingRows={[]}
       />,
     );
 
     expect(screen.getByText('AAA')).toBeTruthy();
     expect(screen.getByText('BBB')).toBeTruthy();
-    expect(screen.queryByText('loading')).toBeNull();
-  });
-
-  it('does not show skeletons when not pending and nothing resolved', () => {
-    render(<SwappedTokenRows tokens={[]} isPending={false} />);
-
     expect(screen.queryByText('loading')).toBeNull();
   });
 });

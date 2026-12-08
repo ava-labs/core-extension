@@ -54,8 +54,7 @@ export const IssuedSwapDetails: FC<Props> = ({ transfer, isRead }) => {
     isRead,
   ]);
 
-  const { tokens: swappedTokens, isPending: isLoadingTokens } =
-    useSwappedTokens(transfer);
+  const { tokens: swappedTokens, pendingRows } = useSwappedTokens(transfer);
 
   return (
     <Stack
@@ -66,7 +65,7 @@ export const IssuedSwapDetails: FC<Props> = ({ transfer, isRead }) => {
       data-testid="fusion-cross-chain-progress-page"
     >
       <Stack gap={1}>
-        <SwappedTokenRows tokens={swappedTokens} isPending={isLoadingTokens} />
+        <SwappedTokenRows tokens={swappedTokens} pendingRows={pendingRows} />
 
         <SwapEstimatedTimeWarning serviceType={transfer.type} />
 

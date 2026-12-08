@@ -11,16 +11,10 @@ import { TokenAmountInfoSkeleton } from './TokemAmountInfoBox/components';
 
 type Props = {
   tokens: TokenAmountInfo[];
-  isPending: boolean;
+  pendingRows: TokenAmountInfo['type'][];
 };
 
-const EXPECTED_ROWS: TokenAmountInfo['type'][] = ['paid', 'received'];
-
-export const SwappedTokenRows: FC<Props> = ({ tokens, isPending }) => {
-  const missingRows = isPending
-    ? EXPECTED_ROWS.filter((type) => !tokens.some((row) => row.type === type))
-    : [];
-
+export const SwappedTokenRows: FC<Props> = ({ tokens, pendingRows }) => {
   return (
     <Card noPadding>
       <Stack divider={<Styled.Divider />}>
@@ -39,7 +33,7 @@ export const SwappedTokenRows: FC<Props> = ({ tokens, isPending }) => {
             />
           </Box>
         ))}
-        {missingRows.map((type) => (
+        {pendingRows.map((type) => (
           <Box
             key={type}
             data-testid={`fusion-transfer-summary-skeleton-${type}`}
