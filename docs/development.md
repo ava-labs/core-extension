@@ -81,20 +81,20 @@ yarn test
 
 The service worker reads these at runtime. `FIREBASE_CONFIG` and `GASLESS_SERVICE_URL` are required: the service worker throws at startup without them.
 
-| Variable                          | Purpose                                            |
-| --------------------------------- | -------------------------------------------------- |
-| `PROXY_URL`                       | `proxy-api-worker` base URL                        |
-| `CORE_WEB_BASE_URL`               | Core web app, for links and deep links             |
-| `GLACIER_URL`                     | Recognises Glacier RPC URLs (not called directly)  |
-| `CORE_PROXY_GLACIER_BASE_URL`     | `core-proxy-api` Glacier base URL                  |
-| `FIREBASE_CONFIG`                 | Base64 Firebase config (App Check, FCM, Vertex AI) |
-| `ID_SERVICE_URL`                  | `core-id-api` base URL                             |
-| `GASLESS_SERVICE_URL`             | `core-gas-station-api` base URL                    |
-| `NOTIFICATION_SENDER_SERVICE_URL` | `core-notification-sender-api` base URL            |
-| `BALANCE_SERVICE_URL`             | `core-balance-api` base URL                        |
-| `PROFILE_SERVICE_URL`             | `core-profile-api` base URL                        |
-| `TOKEN_AGGREGATOR_SERVICE_URL`    | `token-aggregator-api` base URL                    |
-| `POSTHOG_KEY`                     | PostHog project key for analytics events           |
+| Variable                          | Purpose                                           |
+| --------------------------------- | ------------------------------------------------- |
+| `PROXY_URL`                       | `proxy-api-worker` base URL                       |
+| `CORE_WEB_BASE_URL`               | Core web app, for links and deep links            |
+| `GLACIER_URL`                     | Recognises Glacier RPC URLs (not called directly) |
+| `CORE_PROXY_GLACIER_BASE_URL`     | `core-proxy-api` Glacier base URL                 |
+| `FIREBASE_CONFIG`                 | Base64 Firebase config (App Check, FCM)           |
+| `ID_SERVICE_URL`                  | `core-id-api` base URL                            |
+| `GASLESS_SERVICE_URL`             | `core-gas-station-api` base URL                   |
+| `NOTIFICATION_SENDER_SERVICE_URL` | `core-notification-sender-api` base URL           |
+| `BALANCE_SERVICE_URL`             | `core-balance-api` base URL                       |
+| `PROFILE_SERVICE_URL`             | `core-profile-api` base URL                       |
+| `TOKEN_AGGREGATOR_SERVICE_URL`    | `token-aggregator-api` base URL                   |
+| `POSTHOG_KEY`                     | PostHog project key for analytics events          |
 
 The backend URLs and their routes are listed in the [Overview](index.md#backend-dependencies).
 
