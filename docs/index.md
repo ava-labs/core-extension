@@ -61,7 +61,7 @@ flowchart LR
     SW -->|"flags, scans, RPC, prices"| PXW
 
     SW -->|"events"| PH
-    SW -.->|"push, Concierge AI"| FB
+    SW -.->|"push"| FB
     SW -->|"seedless keys"| CUBE
     UI -.->|"sign-in"| GOOG
     UI -.->|"sign-in"| APPLE
@@ -97,13 +97,13 @@ Seedless MFA with a passkey or security key opens a popup at `SEEDLESS_FIDO_IDEN
 
 ## Third parties
 
-| Third party             | Used for                                                                                                            | Called from                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| PostHog                 | Analytics events (`POSTHOG_URL`), feature-flag fallback                                                             | service worker                                      |
-| Firebase                | App Check (tokens from `core-id-api`), FCM push (behind a feature flag), Vertex AI `gemini-2.5-flash` for Concierge | service worker (`FirebaseService`)                  |
-| CubeSigner              | Seedless key operations: sessions, identity, signing, export, MFA, FIDO                                             | service worker (`SeedlessWallet`)                   |
-| Google OAuth            | Seedless sign-in via `chrome.identity`                                                                              | UI sign-in button, `packages/common` seedless utils |
-| Apple OAuth             | Seedless sign-in, redirect through `core-seedless-api`                                                              | UI sign-in button, `packages/common` seedless utils |
-| Sentry                  | Error and trace reporting                                                                                           | service worker, UI                                  |
-| WalletConnect           | dApp connections over the WalletConnect relay                                                                       | service worker (`WalletConnectService`)             |
-| currency-api (jsDelivr) | Currency rates                                                                                                      | service worker (`CurrencyService`)                  |
+| Third party             | Used for                                                                | Called from                                         |
+| ----------------------- | ----------------------------------------------------------------------- | --------------------------------------------------- |
+| PostHog                 | Analytics events (`POSTHOG_URL`), feature-flag fallback                 | service worker                                      |
+| Firebase                | App Check (tokens from `core-id-api`), FCM push (behind a feature flag) | service worker (`FirebaseService`)                  |
+| CubeSigner              | Seedless key operations: sessions, identity, signing, export, MFA, FIDO | service worker (`SeedlessWallet`)                   |
+| Google OAuth            | Seedless sign-in via `chrome.identity`                                  | UI sign-in button, `packages/common` seedless utils |
+| Apple OAuth             | Seedless sign-in, redirect through `core-seedless-api`                  | UI sign-in button, `packages/common` seedless utils |
+| Sentry                  | Error and trace reporting                                               | service worker, UI                                  |
+| WalletConnect           | dApp connections over the WalletConnect relay                           | service worker (`WalletConnectService`)             |
+| currency-api (jsDelivr) | Currency rates                                                          | service worker (`CurrencyService`)                  |

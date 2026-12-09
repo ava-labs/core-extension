@@ -76,7 +76,6 @@ export interface SettingsState {
   collectiblesVisibility: CollectiblesVisibility;
   analyticsConsent: AnalyticsConsent;
   language: Languages;
-  coreAssistant: boolean;
   preferredView: ViewMode;
   showHighlightBanners: boolean;
   isQuickSwapsEnabled: boolean;

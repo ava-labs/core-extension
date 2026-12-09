@@ -167,7 +167,6 @@ describe('src/services/transferTracking/TransferTrackingService', () => {
       [FeatureGates.FUSION_AVALANCHE_CCT]: true,
       [FeatureGates.FUSION_LOMBARD_BTC_TO_AVA]: true,
       [FeatureGates.FUSION_LOMBARD_AVA_TO_BTC]: true,
-      [FeatureGates.CORE_ASSISTANT]: false,
     });
 
     await new Promise(process.nextTick); // Await getEnabledTransferServices() call

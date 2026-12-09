@@ -1,5 +1,4 @@
 import { MessagePayload } from 'firebase/messaging';
-import { Content, GenerationConfig, Part, Tool } from 'firebase/vertexai';
 
 export enum FirebaseEvents {
   FCM_INITIALIZED = 'FCM_INITIALIZED',
@@ -9,16 +8,3 @@ export enum FirebaseEvents {
 export type FcmMessageListener = (
   payload: MessagePayload,
 ) => unknown | Promise<unknown>;
-
-export interface ConfigParams {
-  tools?: Tool[];
-  systemInstruction?: string | Part | Content;
-}
-export interface ChatConfig extends ConfigParams {
-  generationConfig: GenerationConfig;
-}
-
-export interface ChatDialogHistory {
-  role: 'model' | 'user';
-  content: string;
-}

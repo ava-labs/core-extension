@@ -9,7 +9,6 @@ import { TokenDetails } from './components/PortfolioHome/components/PortolioDeta
 import { Header } from '@/components/Header';
 import { NoScrollStack } from '@/components/NoScrollStack';
 import { HEADER_HEIGHT } from '@/config';
-import { useIsIntersecting } from '@/hooks/useIsIntersecting';
 import { useApprovalsContext } from '@core/ui';
 
 export const Portfolio: FC = () => {
@@ -20,14 +19,11 @@ export const Portfolio: FC = () => {
     pathname === '/portfolio' ||
     pathname.startsWith('/wallet');
 
-  const { isIntersecting, ref, isObserving } = useIsIntersecting();
   const { approval } = useApprovalsContext();
   const theme = useTheme();
-  const withConciergePrompt = displayHeader && isObserving && isIntersecting;
 
   return (
     <NoScrollStack scrollTrackTopMargin={displayHeader ? HEADER_HEIGHT : 0}>
-      <div ref={ref} />
       {displayHeader && (
         <Stack
           width={1}
@@ -36,7 +32,7 @@ export const Portfolio: FC = () => {
           zIndex={theme.zIndex.tooltip}
           id="header-container"
         >
-          {!approval && <Header withConciergePrompt={withConciergePrompt} />}
+          {!approval && <Header />}
         </Stack>
       )}
       <Stack flexGrow={1} data-scroll-container>

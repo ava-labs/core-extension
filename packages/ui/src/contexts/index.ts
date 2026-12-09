@@ -7,7 +7,6 @@ export * from './ContactsProvider';
 export * from './CurrenciesProvider';
 export * from './DefiProvider';
 export * from './FeatureFlagsProvider';
-export * from './FirebaseProvider';
 export * from './LedgerProvider';
 export * from './NetworkFeeProvider';
 export * from './NetworkProvider';

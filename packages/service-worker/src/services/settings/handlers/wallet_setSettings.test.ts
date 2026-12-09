@@ -27,7 +27,6 @@ describe('packages/service-worker/src/services/settings/handlers/wallet_setSetti
   const setTokensVisibilityMock = jest.fn();
   const setCollectiblesVisibilityMock = jest.fn();
   const setAnalyticsConsentMock = jest.fn();
-  const setCoreAssistantMock = jest.fn();
   const setPreferredViewMock = jest.fn();
   const setShowHighlightBannersMock = jest.fn();
   const setQuickSwapsEnabledMock = jest.fn();
@@ -46,7 +45,6 @@ describe('packages/service-worker/src/services/settings/handlers/wallet_setSetti
     setTokensVisibility: setTokensVisibilityMock,
     setCollectiblesVisibility: setCollectiblesVisibilityMock,
     setAnalyticsConsent: setAnalyticsConsentMock,
-    setCoreAssistant: setCoreAssistantMock,
     setPreferredView: setPreferredViewMock,
     setShowHighlightBanners: setShowHighlightBannersMock,
     setQuickSwapsEnabled: setQuickSwapsEnabledMock,
@@ -85,7 +83,6 @@ describe('packages/service-worker/src/services/settings/handlers/wallet_setSetti
     collectiblesVisibility: {},
     analyticsConsent: AnalyticsConsent.Approved,
     language: Languages.EN,
-    coreAssistant: true,
     preferredView: 'floating',
     showHighlightBanners: true,
     isQuickSwapsEnabled: false,
@@ -104,7 +101,6 @@ describe('packages/service-worker/src/services/settings/handlers/wallet_setSetti
     collectiblesVisibility: {},
     analyticsConsent: AnalyticsConsent.Approved,
     language: Languages.EN,
-    coreAssistant: true,
     preferredView: 'floating',
     showHighlightBanners: true,
     isQuickSwapsEnabled: false,
@@ -191,7 +187,6 @@ describe('packages/service-worker/src/services/settings/handlers/wallet_setSetti
           language: Languages.FR,
           currency: CURRENCIES.EUR,
           theme: 'DARK',
-          coreAssistant: false,
         },
       ]);
       const updatedResponse = {
@@ -199,14 +194,12 @@ describe('packages/service-worker/src/services/settings/handlers/wallet_setSetti
         language: Languages.FR,
         currency: CURRENCIES.EUR,
         theme: 'DARK',
-        coreAssistant: false,
       };
       getSettingsMock.mockResolvedValueOnce({
         ...mockSettingsState,
         language: Languages.FR,
         currency: CURRENCIES.EUR,
         theme: 'DARK',
-        coreAssistant: false,
       });
 
       const result = await handler.handleAuthenticated(buildRpcCall(request));
@@ -214,7 +207,6 @@ describe('packages/service-worker/src/services/settings/handlers/wallet_setSetti
       expect(setLanguageMock).toHaveBeenCalledWith(Languages.FR);
       expect(setCurrencyMock).toHaveBeenCalledWith(CURRENCIES.EUR);
       expect(setThemeMock).toHaveBeenCalledWith('DARK');
-      expect(setCoreAssistantMock).toHaveBeenCalledWith(false);
       expect(result).toEqual({
         ...request,
         result: updatedResponse,

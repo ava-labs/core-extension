@@ -8,7 +8,6 @@ import type {
   GetSettingsHandler,
   LockWalletHandler,
   SetAnalyticsConsentHandler,
-  SetCoreAssistantHandler,
   SetQuickSwapsEnabledHandler,
   SetFeeSettingHandler,
   SetFilterSmallUtxosHandler,
@@ -82,7 +81,6 @@ type SettingsFromProvider = SettingsState & {
   setSettingsActivePage: (
     activePage: SettingsPages,
   ) => Dispatch<SetStateAction<SettingsPages>>;
-  setCoreAssistant: (state: boolean) => Promise<boolean>;
   setPreferredView: (viewMode: ViewMode) => Promise<boolean>;
   setShowHighlightBanners: (show: boolean) => Promise<boolean>;
   setQuickSwapsEnabled: (enabled: boolean) => Promise<boolean>;
@@ -260,13 +258,6 @@ export function SettingsContextProvider({ children }: PropsWithChildren) {
     });
   }
 
-  function setCoreAssistant(state: boolean) {
-    return request<SetCoreAssistantHandler>({
-      method: ExtensionRequest.SETTINGS_SET_CORE_ASSISTANT,
-      params: [state],
-    });
-  }
-
   const setPreferredView = useCallback(
     (viewMode: ViewMode) => {
       return request<SetPreferredViewHandler>({
@@ -367,7 +358,6 @@ export function SettingsContextProvider({ children }: PropsWithChildren) {
           setIsSettingsOpen,
           settingsActivePage,
           setSettingsActivePage,
-          setCoreAssistant,
           setPreferredView,
           setShowHighlightBanners,
           setQuickSwapsEnabled,

@@ -48,7 +48,6 @@ describe('packages/service-worker/src/services/settings/handlers/avalanche_getSe
     collectiblesVisibility: {},
     analyticsConsent: AnalyticsConsent.Approved,
     language: Languages.EN,
-    coreAssistant: true,
     preferredView: 'floating',
     showHighlightBanners: true,
     isQuickSwapsEnabled: false,
@@ -72,7 +71,6 @@ describe('packages/service-worker/src/services/settings/handlers/avalanche_getSe
     collectiblesVisibility: settings.collectiblesVisibility,
     analyticsConsent: settings.analyticsConsent,
     language: settings.language,
-    coreAssistant: settings.coreAssistant,
     preferredView: settings.preferredView,
     showHighlightBanners: settings.showHighlightBanners,
     isQuickSwapsEnabled: settings.isQuickSwapsEnabled,
@@ -166,22 +164,6 @@ describe('packages/service-worker/src/services/settings/handlers/avalanche_getSe
       expect(result).toEqual({
         ...request,
         result: getExpectedResponse(settingsWithHiddenTokens),
-      });
-    });
-
-    it('should return settings with coreAssistant disabled', async () => {
-      const request = createRequest();
-      const settingsWithoutAssistant = {
-        ...mockSettingsState,
-        coreAssistant: false,
-      };
-      getSettingsMock.mockResolvedValueOnce(settingsWithoutAssistant);
-
-      const result = await handler.handleAuthenticated(buildRpcCall(request));
-
-      expect(result).toEqual({
-        ...request,
-        result: getExpectedResponse(settingsWithoutAssistant),
       });
     });
 

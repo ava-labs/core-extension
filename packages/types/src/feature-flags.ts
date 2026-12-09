@@ -37,7 +37,6 @@ export enum FeatureGates {
   ONE_CLICK_SWAP = 'one-click-swap',
   GASLESS = 'gasless',
   SOLANA_SUPPORT = 'solana-support',
-  CORE_ASSISTANT = 'core-assistant',
   SWAP_USE_MARKR = 'swap-use-markr',
   BALANCE_SERVICE_INTEGRATION = 'balance-service-integration',
   LANGUAGES = 'languages',

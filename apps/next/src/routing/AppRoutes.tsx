@@ -3,7 +3,6 @@ import { Route, Switch } from 'react-router-dom';
 
 import { getContactsPath, getSendPath } from '@/config/routes';
 import AccountManagement from '@/pages/AccountManagement';
-import { Concierge } from '@/pages/Concierge';
 import { Contacts } from '@/pages/Contacts';
 import { DeFiProtocolDetails } from '@/pages/DeFi/DeFiProtocolDetails';
 import { ImportLedgerFlow, ImportSeedphraseFlow } from '@/pages/Import';
@@ -47,7 +46,6 @@ export const AppRoutes = () => (
         component={RecoveryMethodsFullScreen}
       />
       <Route path="/trending" component={TrendingTokens} />
-      <Route path={'/concierge'} component={Concierge} />
       <Route path="/ledger/reconnect" component={LedgerReconnect} />
       <Route path="/ledger/derivation-path" component={ChangeDerivationPath} />
       <Route

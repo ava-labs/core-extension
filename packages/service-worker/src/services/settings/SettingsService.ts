@@ -35,7 +35,6 @@ const DEFAULT_SETTINGS_STATE: SettingsState = {
   collectiblesVisibility: {},
   analyticsConsent: AnalyticsConsent.Approved,
   language: Languages.EN,
-  coreAssistant: true,
   preferredView: 'floating',
   showHighlightBanners: true,
   isQuickSwapsEnabled: false,
@@ -290,14 +289,6 @@ export class SettingsService implements OnStorageReady, OnLock {
       language,
     };
     await this.saveSettings(newSettings);
-  }
-
-  async setCoreAssistant(state: boolean) {
-    const settings = await this.getSettings();
-    await this.saveSettings({
-      ...settings,
-      coreAssistant: state,
-    });
   }
 
   async setPreferredView(viewMode: ViewMode) {

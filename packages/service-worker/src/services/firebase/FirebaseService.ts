@@ -1,8 +1,5 @@
 import { isSupportedBrowser, Monitoring } from '@core/common';
 import {
-  ChatConfig,
-  ChatDialogHistory,
-  ConfigParams,
   FcmMessageListener,
   FeatureFlagEvents,
   FeatureGates,
@@ -17,12 +14,6 @@ import {
   MessagePayload,
   onBackgroundMessage,
 } from 'firebase/messaging/sw';
-import {
-  getVertexAI,
-  getGenerativeModel,
-  GenerativeModel,
-  Content,
-} from 'firebase/vertexai';
 import { singleton } from 'tsyringe';
 import { FeatureFlagService } from '../featureFlags/FeatureFlagService';
 
@@ -33,15 +24,7 @@ export class FirebaseService {
   #fcmToken?: string;
   #firebaseEventEmitter = new EventEmitter();
   #fcmMessageEventEmitter = new EventEmitter();
-  #model?: GenerativeModel;
-  #config?: ChatConfig;
   #fcmMessageHandlers: Record<string, (payload: MessagePayload) => void> = {};
-
-  #generationConfig = {
-    topP: 0.95,
-    topK: 40,
-    maxOutputTokens: 8192,
-  };
 
   constructor(private featureFlagService: FeatureFlagService) {
     if (!process.env.FIREBASE_CONFIG) {
@@ -143,85 +126,6 @@ export class FirebaseService {
 
     this.#fcmMessageEventEmitter.on(type, listener);
     this.#fcmMessageHandlers[type] = listener;
-  }
-
-  #getModel({ tools, systemInstruction }: ConfigParams) {
-    if (!this.#app) {
-      throw new Error('Firebase app has not initialized');
-    }
-    const vertexAI = getVertexAI(this.#app);
-    this.#config = {
-      generationConfig: this.#generationConfig,
-      tools,
-      systemInstruction,
-    };
-
-    return getGenerativeModel(vertexAI, {
-      model: 'gemini-2.5-flash',
-      generationConfig: this.#generationConfig,
-      tools,
-      systemInstruction,
-    });
-  }
-
-  #updateConfig(config: ConfigParams) {
-    this.#config = {
-      ...this.#config,
-      ...config,
-      generationConfig: this.#generationConfig,
-    };
-  }
-
-  async generateContent({
-    message,
-    parts,
-    history,
-    config,
-  }: {
-    message: string;
-    parts?: Content[];
-    history?: ChatDialogHistory[];
-    config?: ConfigParams;
-  }) {
-    if (config) {
-      this.#updateConfig(config);
-    }
-    const chatHistory = history
-      ? history.map((messageItem) => {
-          return {
-            role: messageItem.role,
-            parts: [{ text: messageItem.content }],
-          };
-        })
-      : [];
-    const contents = parts
-      ? ([
-          ...chatHistory,
-          { role: 'user', parts: [{ text: message }] },
-          ...parts,
-        ] as Content[])
-      : ([
-          ...chatHistory,
-          { role: 'user', parts: [{ text: message }] },
-        ] as Content[]);
-    const result = await this.#model?.generateContent({
-      ...this.#config,
-      contents,
-    });
-    if (!result) {
-      throw new Error('no result');
-    }
-    const response = result.response;
-    return response;
-  }
-
-  async setModel({ tools, systemInstruction }: ConfigParams) {
-    this.#model = this.#getModel({
-      tools,
-      systemInstruction,
-    });
-
-    return true;
   }
 
   async #handleMessage(payload: MessagePayload) {

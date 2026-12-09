@@ -65,4 +65,3 @@ spec:
     - resource:default/apple-oauth
     - resource:default/sentry
     - resource:default/walletconnect
-    - resource:default/firebase-vertex-ai

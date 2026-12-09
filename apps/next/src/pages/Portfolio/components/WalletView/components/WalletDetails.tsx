@@ -9,7 +9,6 @@ import {
   useAccountsContext,
   useLiveWalletBalance,
   useNetworkContext,
-  useSettingsContext,
   useWalletTotalBalance,
 } from '@core/ui';
 import { useNetworksWithBalance } from '../hooks/useNetworksWithBalance';
@@ -24,7 +23,6 @@ export const WalletDetails = ({ wallet }: Props) => {
   useLiveWalletBalance(wallet.id);
   const { avaxNetworkC } = useNetworkContext();
   const { getAccountsByWalletId } = useAccountsContext();
-  const { coreAssistant } = useSettingsContext();
   const accountsInWallet = getAccountsByWalletId(wallet.id);
   const networksWithBalance = useNetworksWithBalance({ walletId: wallet.id });
   const {
@@ -55,7 +53,7 @@ export const WalletDetails = ({ wallet }: Props) => {
   }, [networksWithBalance]);
 
   return (
-    <Stack p={1} mt={coreAssistant ? 3 : 1} gap={1} width="100%">
+    <Stack p={1} mt={1} gap={1} width="100%">
       <WalletBalance
         walletType={wallet.type}
         walletName={wallet.name}
