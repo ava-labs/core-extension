@@ -3370,8 +3370,7 @@
         "external:../common/node_modules/@avalabs/fusion-sdk/dist/constants.js": true,
         "external:../common/node_modules/@avalabs/fusion-sdk/dist/mod.js": true,
         "external:../common/src/unifiedTransfer/constants.ts": true,
-        "external:../common/src/utils/coreApiKeys.ts": true,
-        "@rsbuild/plugin-node-polyfill>process": true
+        "external:../common/src/utils/coreApiKeys.ts": true
       }
     },
     "external:../common/src/utils/accounts/accountTypeGuards.ts": {
@@ -3452,9 +3451,6 @@
       "globals": {
         "process.env.NODE_ENV": true,
         "process.env.RELEASE": true
-      },
-      "packages": {
-        "@rsbuild/plugin-node-polyfill>process": true
       }
     },
     "external:../common/src/utils/errors/errorHelpers.ts": {
@@ -3587,8 +3583,7 @@
         "process.env.PROXY_URL": true
       },
       "packages": {
-        "external:../common/src/utils/coreApiKeys.ts": true,
-        "@rsbuild/plugin-node-polyfill>process": true
+        "external:../common/src/utils/coreApiKeys.ts": true
       }
     },
     "external:../common/src/utils/network/buildCoreEth.ts": {
@@ -3610,8 +3605,7 @@
         "@avalabs/core-wallets-sdk": true,
         "ethers": true,
         "external:../common/src/utils/coreApiKeys.ts": true,
-        "external:../common/src/utils/network/addGlacierAPIKeyIfNeeded.ts": true,
-        "@rsbuild/plugin-node-polyfill>process": true
+        "external:../common/src/utils/network/addGlacierAPIKeyIfNeeded.ts": true
       }
     },
     "external:../common/src/utils/network/isAvalanchePchainNetwork.ts": {
