@@ -109,7 +109,9 @@ Some API keys only bypass rate limits or authorize test traffic. They are not bu
 | `markr`     | Markr API token for Fusion swaps                               |
 | `idService` | `X-Api-Key` to `core-id-api` App Check requests                |
 
-To set them locally, open the service worker console (`chrome://extensions/`, then **Inspect views: service worker**) and run:
+`yarn dev` seeds them for you. Put `CORE_PROXY_API_KEY`, `GLACIER_API_KEY`, `MARKR_API_TOKEN` and `ID_SERVICE_API_KEY` in `.env.dev`. In watch mode, and only when `CI` is unset, the build writes them to `dist/sw/core-api-keys.dev.json`. The service worker merges that file into `core.api-keys` on every startup. The keys are never inlined into JavaScript, and `yarn zip` refuses to package a `dist/` that still contains the file. Restart `yarn dev` after editing `.env.dev`.
+
+For any other build, set them from the service worker console (`chrome://extensions/`, then **Inspect views: service worker**) and run:
 
 ```js
 chrome.storage.local.set({
