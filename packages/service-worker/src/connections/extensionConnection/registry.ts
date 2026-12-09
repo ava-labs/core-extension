@@ -36,8 +36,6 @@ import { DefiPortfolioUpdatedEvents } from '../../services/defi/events/defiPortf
 import { GetDefiPortfolioHandler } from '../../services/defi/handlers/getDefiPortfolio';
 import { FeatureFlagsUpdatedEvent } from '../../services/featureFlags/events/featureFlagsUpdatedEvent';
 import { GetFeatureFlagsHandler } from '../../services/featureFlags/handlers/getFeatureFlags';
-import { FirebaseSendMessageHandler } from '../../services/firebase/handlers/sendMessage';
-import { FirebaseSetModelHandler } from '../../services/firebase/handlers/setModel';
 import { FireblocksUpdateApiCredentialsHandler } from '../../services/fireblocks/handlers/fireblocksUpdateApiCredentials';
 import { GaslessChallangeUpdateEvent } from '../../services/gasless/events/gaslessChallangeUpdateEvent';
 import { FetchAndSolveChallengeHandler } from '../../services/gasless/handlers/fetchAndSolveChallenge';
@@ -101,7 +99,6 @@ import { AddCustomTokenHandler } from '../../services/settings/handlers/addCusto
 import { GetSettingsHandler } from '../../services/settings/handlers/getSettings';
 import { GetTokenDataHandler } from '../../services/settings/handlers/getTokenDataByAddress';
 import { SetAnalyticsConsentHandler } from '../../services/settings/handlers/setAnalyticsConsent';
-import { SetCoreAssistantHandler } from '../../services/settings/handlers/setCoreAssistant';
 import { SetLanguageHandler } from '../../services/settings/handlers/setLanguage';
 import { UpdateCollectiblesVisibilityHandler } from '../../services/settings/handlers/updateCollectiblesVisibility';
 import { UpdateCurrencyHandler } from '../../services/settings/handlers/updateCurrencySelection';
@@ -421,18 +418,6 @@ import { SetBridgeDevEnvHandler } from '~/services/settings/handlers/setBridgeDe
   {
     token: 'ExtensionRequestHandler',
     useToken: SetDefaultStateValuesHandler,
-  },
-  {
-    token: 'ExtensionRequestHandler',
-    useToken: SetCoreAssistantHandler,
-  },
-  {
-    token: 'ExtensionRequestHandler',
-    useToken: FirebaseSetModelHandler,
-  },
-  {
-    token: 'ExtensionRequestHandler',
-    useToken: FirebaseSendMessageHandler,
   },
   {
     token: 'ExtensionRequestHandler',

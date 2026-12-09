@@ -4,7 +4,6 @@ import { LedgerRegisterBtcWalletPolicy } from '@/components/ledger';
 import { useSeedlessMissingKeysDerivation } from '@/hooks/seedless';
 import { SeedlessAuthPrompt } from '@/components/Seedless/SeedlessAuthPrompt';
 import { useNavigationRequests } from '@/hooks/useNavigationRequests';
-import { useConciergeHotkey } from '@/hooks/useConciergeHotkey';
 import { useRecurringSwapExecutionToast } from '@/pages/Notifications/hooks/useRecurringSwapExecutionToast';
 import { useTransferConclusionToast } from '@/pages/Notifications/hooks/useTransferConclusionToast';
 import { useImportMissingKeysFromLedger } from '@core/ui';
@@ -27,7 +26,6 @@ export const EventDrivenComponentsAndHooks: FC = () => {
   useSeedlessMissingKeysDerivation();
   useNavigationRequests();
   useImportMissingKeysFromLedger();
-  useConciergeHotkey();
   useRecurringSwapExecutionToast();
   useTransferConclusionToast();
 

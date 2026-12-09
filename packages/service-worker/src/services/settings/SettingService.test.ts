@@ -79,7 +79,6 @@ describe('background/services/settings/SettingsService.ts', () => {
     collectiblesVisibility: {},
     analyticsConsent: AnalyticsConsent.Denied,
     language: Languages.DE,
-    coreAssistant: true,
     preferredView: 'floating',
     showHighlightBanners: false,
     isQuickSwapsEnabled: false,
@@ -98,7 +97,6 @@ describe('background/services/settings/SettingsService.ts', () => {
     collectiblesVisibility: {},
     analyticsConsent: AnalyticsConsent.Approved,
     language: Languages.DE,
-    coreAssistant: false,
     preferredView: 'floating',
     showHighlightBanners: false,
     isQuickSwapsEnabled: false,
@@ -434,26 +432,6 @@ describe('background/services/settings/SettingsService.ts', () => {
             preferredView: storedSettings.preferredView,
           },
         );
-      });
-    });
-
-    describe('setCoreAssistant', () => {
-      it('should save the core concierge properly', async () => {
-        const eventListener = jest.fn();
-        service.addListener(SettingsEvents.SETTINGS_UPDATED, eventListener);
-
-        await service.setCoreAssistant(true);
-
-        expect(eventListener).toHaveBeenCalledWith({
-          ...storedSettings,
-          coreAssistant: true,
-        });
-      });
-
-      it('should emit only the core concierge if it fails to save', async () => {
-        await expectToOnlyEmitLanguageAfterFailedOperation(async () => {
-          await service.setCoreAssistant(true);
-        });
       });
     });
 

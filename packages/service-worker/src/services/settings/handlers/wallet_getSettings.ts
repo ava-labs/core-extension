@@ -39,7 +39,6 @@ interface WalletGetSettingsHandlerResult {
     | 'tr-TR'
     | 'zh-CN'
     | 'zh-TW';
-  coreAssistant: boolean;
   preferredView: 'floating' | 'sidebar';
   showHighlightBanners: boolean;
   isQuickSwapsEnabled: boolean;
@@ -92,7 +91,6 @@ export class WalletGetSettingsHandler extends DAppRequestHandler<
         collectiblesVisibility: settings.collectiblesVisibility,
         analyticsConsent: settings.analyticsConsent,
         language: settings.language,
-        coreAssistant: settings.coreAssistant,
         preferredView: settings.preferredView,
         showHighlightBanners: settings.showHighlightBanners,
         isQuickSwapsEnabled: settings.isQuickSwapsEnabled,

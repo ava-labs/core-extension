@@ -33,8 +33,6 @@ export type { UpdateContactHandler } from './services/contacts/handlers/updateCo
 export type { GetCurrencyExchangeRatesHandler } from './services/currency/handlers/getCurrencyExchangeRates';
 export type { GetDefiPortfolioHandler } from './services/defi/handlers/getDefiPortfolio';
 export type { GetFeatureFlagsHandler } from './services/featureFlags/handlers/getFeatureFlags';
-export type { FirebaseSendMessageHandler } from './services/firebase/handlers/sendMessage';
-export type { FirebaseSetModelHandler } from './services/firebase/handlers/setModel';
 export type { FireblocksUpdateApiCredentialsHandler } from './services/fireblocks/handlers/fireblocksUpdateApiCredentials';
 export type { FetchAndSolveChallengeHandler } from './services/gasless/handlers/fetchAndSolveChallenge';
 export type { FundTxHandler } from './services/gasless/handlers/fundTx';
@@ -109,7 +107,6 @@ export type { GetSettingsHandler } from './services/settings/handlers/getSetting
 export type { GetTokenDataHandler } from './services/settings/handlers/getTokenDataByAddress';
 export type { SetAnalyticsConsentHandler } from './services/settings/handlers/setAnalyticsConsent';
 export type { SetBridgeDevEnvHandler } from './services/settings/handlers/setBridgeDevEnv';
-export type { SetCoreAssistantHandler } from './services/settings/handlers/setCoreAssistant';
 export type { SetLanguageHandler } from './services/settings/handlers/setLanguage';
 export type { SetPreferredViewHandler } from './services/settings/handlers/setPreferredView';
 export type { SetPrivacyModeHandler } from './services/settings/handlers/setPrivacyMode';

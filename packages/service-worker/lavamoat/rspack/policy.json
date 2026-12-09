@@ -681,24 +681,6 @@
         "@rsbuild/plugin-node-polyfill>process": true
       }
     },
-    "firebase>@firebase/vertexai": {
-      "globals": {
-        "AbortController": true,
-        "Headers": true,
-        "ReadableStream": true,
-        "TextDecoderStream": true,
-        "clearTimeout": true,
-        "fetch": true,
-        "setTimeout": true
-      },
-      "packages": {
-        "firebase>@firebase/app": true,
-        "firebase>@firebase/app>@firebase/component": true,
-        "firebase>@firebase/app>@firebase/logger": true,
-        "firebase>@firebase/util": true,
-        "rxjs>tslib": true
-      }
-    },
     "joi>@hapi/hoek": {
       "globals": {
         "Buffer": true
@@ -3874,8 +3856,7 @@
       "packages": {
         "firebase>@firebase/app-check": true,
         "firebase>@firebase/app": true,
-        "firebase>@firebase/messaging": true,
-        "firebase>@firebase/vertexai": true
+        "firebase>@firebase/messaging": true
       }
     },
     "fireblocks-sdk": {

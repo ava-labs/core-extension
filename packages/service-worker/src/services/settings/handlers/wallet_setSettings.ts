@@ -22,7 +22,6 @@ const SettingsSchema = z.object({
   theme: z.enum(['LIGHT', 'DARK', 'SYSTEM']).optional(),
   preferredView: z.enum(['floating', 'sidebar']).optional(),
   showTokensWithoutBalances: z.boolean().optional(),
-  coreAssistant: z.boolean().optional(),
   showHighlightBanners: z.boolean().optional(),
   tokensVisibility: z
     .record(z.string(), z.record(z.string(), z.boolean()))
@@ -81,7 +80,6 @@ export interface WalletSetSettingsResponse {
     | 'tr-TR'
     | 'zh-CN'
     | 'zh-TW';
-  coreAssistant: boolean;
   preferredView: 'floating' | 'sidebar';
   showHighlightBanners: boolean;
   isQuickSwapsEnabled: boolean;
@@ -163,12 +161,6 @@ export class WalletSetSettingsHandler extends DAppRequestHandler<
       if (validatedSettings.analyticsConsent !== undefined) {
         await this.settingsService.setAnalyticsConsent(
           validatedSettings.analyticsConsent === AnalyticsConsent.Approved,
-        );
-      }
-
-      if (validatedSettings.coreAssistant !== undefined) {
-        await this.settingsService.setCoreAssistant(
-          validatedSettings.coreAssistant,
         );
       }
 
@@ -267,7 +259,6 @@ export class WalletSetSettingsHandler extends DAppRequestHandler<
         collectiblesVisibility: finalSettings.collectiblesVisibility,
         analyticsConsent: finalSettings.analyticsConsent,
         language: finalSettings.language,
-        coreAssistant: finalSettings.coreAssistant,
         preferredView: finalSettings.preferredView,
         showHighlightBanners: finalSettings.showHighlightBanners,
         isQuickSwapsEnabled: finalSettings.isQuickSwapsEnabled,

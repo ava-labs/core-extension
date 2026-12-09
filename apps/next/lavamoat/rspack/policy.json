@@ -543,19 +543,6 @@
         "console": true
       }
     },
-    "@core/ui>@google/generative-ai": {
-      "globals": {
-        "AbortController": true,
-        "Headers": true,
-        "ReadableStream": true,
-        "SuppressedError": true,
-        "TextDecoderStream": true,
-        "console.error": true,
-        "console.warn": true,
-        "fetch": true,
-        "setTimeout": true
-      }
-    },
     "@cubist-labs/cubesigner-sdk>@hpke/core>@hpke/common": {
       "globals": {
         "TextDecoder": true,
@@ -1820,11 +1807,6 @@
         "requestAnimationFrame": true
       }
     },
-    "react-markdown>mdast-util-to-hast>@ungap/structured-clone": {
-      "globals": {
-        "structuredClone": true
-      }
-    },
     "@rsbuild/plugin-node-polyfill>crypto-browserify>browserify-sign>parse-asn1>asn1.js": {
       "packages": {
         "@rsbuild/plugin-node-polyfill>crypto-browserify>browserify-sign>parse-asn1>asn1.js>bn.js": true,
@@ -2454,11 +2436,6 @@
         "@rsbuild/plugin-node-polyfill>process": true
       }
     },
-    "react-markdown>remark-parse>mdast-util-from-markdown>decode-named-character-reference": {
-      "globals": {
-        "document.createElement": true
-      }
-    },
     "eslint-plugin-react>object.values>define-properties>define-data-property": {
       "packages": {
         "eslint-plugin-react>object.values>call-bind>es-define-property": true,
@@ -2895,19 +2872,6 @@
         "eslint-plugin-react>hasown>function-bind": true
       }
     },
-    "react-markdown>hast-util-to-jsx-runtime": {
-      "packages": {
-        "react-markdown>hast-util-to-jsx-runtime>comma-separated-tokens": true,
-        "react-markdown>devlop": true,
-        "react-markdown>hast-util-to-jsx-runtime>estree-util-is-identifier-name": true,
-        "react-markdown>hast-util-to-jsx-runtime>hast-util-whitespace": true,
-        "react-markdown>hast-util-to-jsx-runtime>property-information": true,
-        "react-markdown>hast-util-to-jsx-runtime>space-separated-tokens": true,
-        "react-markdown>hast-util-to-jsx-runtime>style-to-js": true,
-        "react-markdown>mdast-util-to-hast>unist-util-position": true,
-        "react-markdown>vfile>vfile-message": true
-      }
-    },
     "@avalabs/core-wallets-sdk>hdkey": {
       "packages": {
         "@rsbuild/plugin-node-polyfill>assert": true,
@@ -3169,27 +3133,6 @@
         "@avalabs/core-wallets-sdk>hdkey>safe-buffer": true
       }
     },
-    "react-markdown>remark-parse>mdast-util-from-markdown": {
-      "packages": {
-        "react-markdown>remark-parse>mdast-util-from-markdown>decode-named-character-reference": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>mdast-util-to-string": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark-util-decode-numeric-character-reference": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark-util-decode-string": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark-util-normalize-identifier": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark": true,
-        "react-markdown>vfile>vfile-message>unist-util-stringify-position": true
-      }
-    },
-    "react-markdown>mdast-util-to-hast": {
-      "packages": {
-        "react-markdown>mdast-util-to-hast>@ungap/structured-clone": true,
-        "react-markdown>devlop": true,
-        "react-markdown>mdast-util-to-hast>micromark-util-sanitize-uri": true,
-        "react-markdown>mdast-util-to-hast>trim-lines": true,
-        "react-markdown>mdast-util-to-hast>unist-util-position": true,
-        "react-markdown>unist-util-visit": true
-      }
-    },
     "@avalabs/core-wallets-sdk>@metamask/eth-sig-util>@ethereumjs/util>micro-ftch": {
       "globals": {
         "Buffer.concat": true,
@@ -3208,91 +3151,6 @@
         "@rsbuild/plugin-node-polyfill>stream-http": true,
         "@rsbuild/plugin-node-polyfill>url": true,
         "@rsbuild/plugin-node-polyfill>util": true
-      }
-    },
-    "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-core-commonmark": {
-      "packages": {
-        "react-markdown>remark-parse>mdast-util-from-markdown>decode-named-character-reference": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-core-commonmark>micromark-factory-destination": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-core-commonmark>micromark-factory-label": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-factory-space": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-core-commonmark>micromark-factory-title": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-core-commonmark>micromark-factory-whitespace": true,
-        "react-markdown>mdast-util-to-hast>micromark-util-sanitize-uri>micromark-util-character": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-util-chunked": true,
-        "react-markdown>hast-util-to-jsx-runtime>mdast-util-mdx-jsx>mdast-util-to-markdown>micromark-util-classify-character": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-core-commonmark>micromark-util-html-tag-name": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark-util-normalize-identifier": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-util-resolve-all": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-util-subtokenize": true
-      }
-    },
-    "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-core-commonmark>micromark-factory-destination": {
-      "packages": {
-        "react-markdown>mdast-util-to-hast>micromark-util-sanitize-uri>micromark-util-character": true
-      }
-    },
-    "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-core-commonmark>micromark-factory-label": {
-      "packages": {
-        "react-markdown>mdast-util-to-hast>micromark-util-sanitize-uri>micromark-util-character": true
-      }
-    },
-    "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-factory-space": {
-      "packages": {
-        "react-markdown>mdast-util-to-hast>micromark-util-sanitize-uri>micromark-util-character": true
-      }
-    },
-    "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-core-commonmark>micromark-factory-title": {
-      "packages": {
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-factory-space": true,
-        "react-markdown>mdast-util-to-hast>micromark-util-sanitize-uri>micromark-util-character": true
-      }
-    },
-    "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-core-commonmark>micromark-factory-whitespace": {
-      "packages": {
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-factory-space": true,
-        "react-markdown>mdast-util-to-hast>micromark-util-sanitize-uri>micromark-util-character": true
-      }
-    },
-    "react-markdown>hast-util-to-jsx-runtime>mdast-util-mdx-jsx>mdast-util-to-markdown>micromark-util-classify-character": {
-      "packages": {
-        "react-markdown>mdast-util-to-hast>micromark-util-sanitize-uri>micromark-util-character": true
-      }
-    },
-    "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-util-combine-extensions": {
-      "packages": {
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-util-chunked": true
-      }
-    },
-    "react-markdown>remark-parse>mdast-util-from-markdown>micromark-util-decode-string": {
-      "packages": {
-        "react-markdown>remark-parse>mdast-util-from-markdown>decode-named-character-reference": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark-util-decode-numeric-character-reference": true
-      }
-    },
-    "react-markdown>mdast-util-to-hast>micromark-util-sanitize-uri": {
-      "packages": {
-        "react-markdown>mdast-util-to-hast>micromark-util-sanitize-uri>micromark-util-character": true,
-        "react-markdown>mdast-util-to-hast>micromark-util-sanitize-uri>micromark-util-encode": true
-      }
-    },
-    "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-util-subtokenize": {
-      "packages": {
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-util-chunked": true
-      }
-    },
-    "react-markdown>remark-parse>mdast-util-from-markdown>micromark": {
-      "globals": {
-        "TextDecoder": true
-      },
-      "packages": {
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-core-commonmark": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-factory-space": true,
-        "react-markdown>mdast-util-to-hast>micromark-util-sanitize-uri>micromark-util-character": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-util-chunked": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-util-combine-extensions": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-util-resolve-all": true,
-        "react-markdown>remark-parse>mdast-util-from-markdown>micromark>micromark-util-subtokenize": true
       }
     },
     "@rsbuild/plugin-node-polyfill>crypto-browserify>diffie-hellman>miller-rabin": {
@@ -3660,19 +3518,6 @@
         "process.env.NODE_ENV": true
       }
     },
-    "react-markdown": {
-      "packages": {
-        "react-markdown>devlop": true,
-        "react-markdown>hast-util-to-jsx-runtime": true,
-        "react-markdown>html-url-attributes": true,
-        "react": true,
-        "react-markdown>remark-parse": true,
-        "react-markdown>remark-rehype": true,
-        "react-markdown>unified": true,
-        "react-markdown>unist-util-visit": true,
-        "react-markdown>vfile": true
-      }
-    },
     "@core/ui>react-router-dom": {
       "globals": {
         "process.env.NODE_ENV": true
@@ -3702,20 +3547,6 @@
         "@emotion/react>hoist-non-react-statics>react-is": true,
         "@core/ui>react-router-dom>tiny-invariant": true,
         "@core/ui>react-router-dom>tiny-warning": true
-      }
-    },
-    "react-transition-group": {
-      "globals": {
-        "Element": true,
-        "process.env.NODE_ENV": true,
-        "setTimeout": true
-      },
-      "packages": {
-        "react-transition-group>@babel/runtime": true,
-        "react-transition-group>dom-helpers": true,
-        "eslint-plugin-react>prop-types": true,
-        "react": true,
-        "react-dom": true
       }
     },
     "@avalabs/k2-alpine>@mui/material>react-transition-group": {
@@ -3791,16 +3622,6 @@
       },
       "packages": {
         "@rsbuild/plugin-node-polyfill>process": true
-      }
-    },
-    "react-markdown>remark-parse": {
-      "packages": {
-        "react-markdown>remark-parse>mdast-util-from-markdown": true
-      }
-    },
-    "react-markdown>remark-rehype": {
-      "packages": {
-        "react-markdown>mdast-util-to-hast": true
       }
     },
     "@avalabs/core-wallets-sdk>create-hash>ripemd160": {
@@ -4027,16 +3848,6 @@
         "@rsbuild/plugin-node-polyfill>crypto-browserify>browserify-sign>readable-stream>string_decoder>safe-buffer": true
       }
     },
-    "react-markdown>hast-util-to-jsx-runtime>style-to-js": {
-      "packages": {
-        "react-markdown>hast-util-to-jsx-runtime>style-to-js>style-to-object": true
-      }
-    },
-    "react-markdown>hast-util-to-jsx-runtime>style-to-js>style-to-object": {
-      "packages": {
-        "react-markdown>hast-util-to-jsx-runtime>style-to-js>style-to-object>inline-style-parser": true
-      }
-    },
     "@avalabs/core-wallets-sdk>@metamask/eth-sig-util>@metamask/utils>superstruct": {
       "globals": {
         "console.warn": true
@@ -4112,26 +3923,6 @@
         "@avalabs/core-utils-sdk>is-ipfs>multiformats": true
       }
     },
-    "react-markdown>unified": {
-      "packages": {
-        "react-markdown>unified>bail": true,
-        "react-markdown>devlop": true,
-        "react-markdown>unified>extend": true,
-        "react-markdown>unified>is-plain-obj": true,
-        "react-markdown>unified>trough": true,
-        "react-markdown>vfile": true
-      }
-    },
-    "react-markdown>unist-util-visit>unist-util-visit-parents": {
-      "packages": {
-        "react-markdown>unist-util-visit>unist-util-is": true
-      }
-    },
-    "react-markdown>unist-util-visit": {
-      "packages": {
-        "react-markdown>unist-util-visit>unist-util-visit-parents": true
-      }
-    },
     "@rsbuild/plugin-node-polyfill>url": {
       "packages": {
         "@rsbuild/plugin-node-polyfill>url>punycode": true,
@@ -4184,20 +3975,6 @@
     "@core/ui>bitcoinjs-lib>varuint-bitcoin": {
       "packages": {
         "@avalabs/core-wallets-sdk>hdkey>safe-buffer": true
-      }
-    },
-    "react-markdown>vfile>vfile-message": {
-      "packages": {
-        "react-markdown>vfile>vfile-message>unist-util-stringify-position": true
-      }
-    },
-    "react-markdown>vfile": {
-      "globals": {
-        "TextDecoder": true,
-        "URL": true
-      },
-      "packages": {
-        "react-markdown>vfile>vfile-message": true
       }
     },
     "viem": {

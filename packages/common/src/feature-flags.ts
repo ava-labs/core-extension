@@ -41,7 +41,6 @@ export const DISABLED_FLAG_VALUES: FeatureFlags = {
   [FeatureGates.ONE_CLICK_SWAP]: false,
   [FeatureGates.GASLESS]: false,
   [FeatureGates.SOLANA_SUPPORT]: false,
-  [FeatureGates.CORE_ASSISTANT]: false,
   [FeatureGates.SWAP_USE_MARKR]: false,
   [FeatureVars.MARKR_SWAP_GAS_BUFFER]: '100',
   [FeatureVars.FUSION_MAX_AMOUNT_GAS_SAFETY_BPS]: '2500', // 25%
@@ -107,7 +106,6 @@ export const DEFAULT_FLAGS: FeatureFlags = {
   [FeatureGates.ONE_CLICK_SWAP]: true,
   [FeatureGates.GASLESS]: true,
   [FeatureGates.SOLANA_SUPPORT]: true,
-  [FeatureGates.CORE_ASSISTANT]: true,
   [FeatureGates.SWAP_USE_MARKR]: true,
   [FeatureVars.MARKR_SWAP_GAS_BUFFER]: '120',
   [FeatureVars.FUSION_MAX_AMOUNT_GAS_SAFETY_BPS]: '2500', // 25%

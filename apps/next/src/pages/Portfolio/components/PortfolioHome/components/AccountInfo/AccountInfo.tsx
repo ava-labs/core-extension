@@ -28,11 +28,11 @@ const fallbackTotalBalance: TotalBalance = {
   },
 };
 
-const getContainerProps = (withCoreAssistant: boolean) => ({
+const containerProps = {
   width: '100%',
-  mt: withCoreAssistant ? 3 : 1,
+  mt: 1,
   pt: 1,
-});
+};
 
 export const AccountInfo: FC<Props> = ({
   account,
@@ -43,7 +43,7 @@ export const AccountInfo: FC<Props> = ({
 }) => {
   const theme = useTheme();
   const { walletSummary } = useActiveAccountInfo();
-  const { coreAssistant, privacyMode } = useSettingsContext();
+  const { privacyMode } = useSettingsContext();
   const { t } = useTranslation();
   const { currencyFormatter, currency } = useSettingsContext();
   const { sum, priceChange } = balance;
@@ -51,8 +51,6 @@ export const AccountInfo: FC<Props> = ({
     sum === null || isDeveloperMode || hasBalanceError || isLoading
       ? currencyFormatter(0).replace(/^(\D)0\.00$/, '$1–')
       : currencyFormatter(sum);
-
-  const containerProps = getContainerProps(coreAssistant);
 
   if (!walletSummary || !account) {
     return <AccountInfoSkeleton {...containerProps} />;

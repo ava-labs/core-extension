@@ -72,8 +72,6 @@ export const SettingsHomePage = () => {
   const {
     showHighlightBanners,
     setShowHighlightBanners,
-    coreAssistant,
-    setCoreAssistant,
     analyticsConsent,
     setAnalyticsConsent,
     isQuickSwapsEnabled,
@@ -271,21 +269,6 @@ export const SettingsHomePage = () => {
           }
         />
       </SettingsCard>
-      {featureFlags[FeatureGates.CORE_ASSISTANT] && (
-        <Stack width="100%">
-          <SwitchCard
-            title={t('Core Concierge')}
-            titleSize="large"
-            orientation="horizontal"
-            descriptionColor="text.primary"
-            description={t(
-              "Get Core to work for you. Whether it's transferring, sending crypto, just ask away!",
-            )}
-            checked={coreAssistant}
-            onChange={() => setCoreAssistant(!coreAssistant)}
-          />
-        </Stack>
-      )}
       <SettingsCard
         title={t('Privacy and security')}
         description={t(
