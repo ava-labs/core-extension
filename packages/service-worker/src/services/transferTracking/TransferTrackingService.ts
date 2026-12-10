@@ -50,6 +50,11 @@ import {
 } from './types';
 import { AnalyticsServicePosthog } from '../analytics/AnalyticsServicePosthog';
 
+// The SDK's per-service init timeout defaults to 10s (tuned for the swap page)
+// and silently drops a slower service via status() rather than throwing. The
+// background worker isn't latency-bound, so allow longer before a drop.
+const SERVICE_INIT_TIMEOUT_MS = 20_000;
+
 @singleton()
 export class TransferTrackingService implements OnStorageReady {
   #manager?: TransferManager;
@@ -219,10 +224,29 @@ export class TransferTrackingService implements OnStorageReady {
         return;
       }
 
-      this.#manager = await createTransferManager({
+      const manager = await createTransferManager({
         environment,
         serviceInitializers,
+        serviceInitializationTimeoutMs: SERVICE_INIT_TIMEOUT_MS,
       });
+
+      // createTransferManager resolves even when a service times out or fails:
+      // the casualty is reported via status() rather than thrown, which would
+      // otherwise leave the worker with a degraded manager and no retry. Route
+      // partial inits into the catch below so the existing backoff recreates it.
+      const erroredServices = Object.entries(manager.status().services)
+        .filter(([, record]) => record?.status === 'error')
+        .map(([serviceType]) => serviceType);
+
+      if (erroredServices.length > 0) {
+        throw new Error(
+          `Transfer manager initialized without service(s): ${erroredServices.join(
+            ', ',
+          )}`,
+        );
+      }
+
+      this.#manager = manager;
       this.#failedInitAttempts = 0;
       this.#trackPendingTransfers();
     } catch (err: any) {
