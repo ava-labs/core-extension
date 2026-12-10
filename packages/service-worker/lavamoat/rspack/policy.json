@@ -365,6 +365,7 @@
           "Dependency '@avalabs/svm-module>@solana/kit' reexports from '@avalabs/svm-module>@solana/kit>@solana/addresses' and the bundler collapsed that to a direct import.",
           "Dependency '@avalabs/svm-module>@solana/kit' reexports from '@avalabs/svm-module>@solana/kit>@solana/instructions' and the bundler collapsed that to a direct import.",
           "Dependency '@avalabs/svm-module>@solana/kit' reexports from '@avalabs/svm-module>@solana/kit>@solana/keys' and the bundler collapsed that to a direct import.",
+          "Dependency '@avalabs/svm-module>@solana/kit' reexports from '@avalabs/svm-module>@solana/kit>@solana/keys>@solana/codecs-strings' and the bundler collapsed that to a direct import.",
           "Dependency '@avalabs/svm-module>@solana/kit' reexports from '@avalabs/svm-module>@solana/kit>@solana/transaction-messages' and the bundler collapsed that to a direct import.",
           "Dependency '@avalabs/svm-module>@solana/kit' reexports from '@avalabs/svm-module>@solana/kit>@solana/transactions' and the bundler collapsed that to a direct import."
         ]
@@ -382,6 +383,7 @@
         "@avalabs/svm-module>@solana-program/system": true,
         "@avalabs/svm-module>@solana-program/token": true,
         "@avalabs/svm-module>@solana/kit>@solana/addresses": true,
+        "@avalabs/svm-module>@solana/kit>@solana/keys>@solana/codecs-strings": true,
         "@avalabs/svm-module>@solana/kit>@solana/instructions": true,
         "@avalabs/svm-module>@solana/kit>@solana/keys": true,
         "@avalabs/svm-module>@solana/kit": true,
