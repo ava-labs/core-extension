@@ -907,7 +907,7 @@
         "@avalabs/fusion-sdk>@bitcoinerlab/secp256k1": true,
         "@avalabs/bridge-unified>@layerzerolabs/lz-v2-utilities": true,
         "@paraswap/sdk>axios": true,
-        "web3>web3-core>bignumber.js": true,
+        "@avalabs/fusion-sdk>bignumber.js": true,
         "@avalabs/bridge-unified>bitcoinjs-lib": true,
         "buffer": true,
         "@rsbuild/plugin-node-polyfill>process": true
@@ -2438,11 +2438,6 @@
       }
     },
     "@avalabs/fusion-sdk>bignumber.js": {
-      "globals": {
-        "crypto": true
-      }
-    },
-    "web3>web3-core>bignumber.js": {
       "globals": {
         "crypto": true
       }

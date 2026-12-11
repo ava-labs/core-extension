@@ -79,6 +79,10 @@ describe('src/services/transferTracking/TransferTrackingService', () => {
 
     manager = {
       trackTransfer,
+      status: jest.fn().mockReturnValue({
+        environment: Environment.TEST,
+        services: {},
+      }),
     } as any;
 
     jest.mocked(createTransferManager).mockResolvedValue(manager);
@@ -121,6 +125,23 @@ describe('src/services/transferTracking/TransferTrackingService', () => {
     expect(createTransferManager).toHaveBeenCalledWith(
       expect.objectContaining({
         environment: Environment.TEST,
+      }),
+    );
+  });
+
+  it('bounds each service initialization with a 20s timeout', async () => {
+    new TransferTrackingService(
+      networkService,
+      storageService,
+      flagsService,
+      posthogAnalyticsService,
+    );
+
+    await new Promise(process.nextTick); // Await getEnabledBridgeServices() call
+
+    expect(createTransferManager).toHaveBeenCalledWith(
+      expect.objectContaining({
+        serviceInitializationTimeoutMs: 20_000,
       }),
     );
   });
@@ -286,6 +307,57 @@ describe('src/services/transferTracking/TransferTrackingService', () => {
     });
   });
 
+  describe('when a service is dropped during initialization', () => {
+    let degradedManager: TransferManager;
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+
+      degradedManager = {
+        trackTransfer,
+        status: jest.fn().mockReturnValue({
+          environment: Environment.TEST,
+          services: {
+            markr: { status: 'error', error: new Error('init timed out') },
+          },
+        }),
+      } as any;
+
+      jest
+        .mocked(createTransferManager)
+        .mockResolvedValueOnce(degradedManager)
+        .mockResolvedValueOnce(degradedManager)
+        .mockResolvedValueOnce(manager);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('retries with backoff until every service initializes, even though the SDK did not throw', async () => {
+      networkService.isMainnet.mockReturnValue(true);
+      storageService.load.mockResolvedValue({
+        trackedTransfers: {},
+      });
+
+      const service = new TransferTrackingService(
+        networkService,
+        storageService,
+        flagsService,
+        posthogAnalyticsService,
+      );
+
+      await jest.runAllTimersAsync();
+      await jest.runAllTicks();
+
+      expect(createTransferManager).toHaveBeenCalledTimes(3);
+      expect(wait).toHaveBeenNthCalledWith(1, 2000);
+      expect(wait).toHaveBeenNthCalledWith(2, 4000);
+      // A partial manager is never adopted; only the fully-initialized one is.
+      expect(service.getManager()).toBe(manager);
+    });
+  });
+
   describe('concurrent manager recreation handling', () => {
     it('should handle a single call correctly', async () => {
       // Clear the mock from constructor call
@@ -384,7 +456,10 @@ describe('src/services/transferTracking/TransferTrackingService', () => {
     it('should handle concurrent calls during an in-progress recreation', async () => {
       let resolveRecreation: () => void;
       const recreationPromise = new Promise<TransferManager>((resolve) => {
-        resolveRecreation = () => resolve({} as TransferManager);
+        resolveRecreation = () =>
+          resolve({
+            status: () => ({ environment: Environment.TEST, services: {} }),
+          } as unknown as TransferManager);
       });
 
       jest.mocked(createTransferManager).mockClear();
@@ -401,9 +476,9 @@ describe('src/services/transferTracking/TransferTrackingService', () => {
       await new Promise(process.nextTick);
 
       // Constructor is now waiting on the first promise
-      jest
-        .mocked(createTransferManager)
-        .mockResolvedValue({} as TransferManager);
+      jest.mocked(createTransferManager).mockResolvedValue({
+        status: () => ({ environment: Environment.TEST, services: {} }),
+      } as unknown as TransferManager);
 
       // Start concurrent calls while constructor's call is in progress
       const call2Promise = service.recreateManager();
