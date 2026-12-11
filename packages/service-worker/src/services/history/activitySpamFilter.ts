@@ -162,7 +162,7 @@ export function buildTokenPriceMapForTransactions(
         const lowered = token.address.toLowerCase();
 
         if (!prices.has(lowered)) {
-          const address = normalizeTokenAddress(token.address, network);
+          const address = normalizeTokenAddress(token.address, network.caipId);
           const tokenId = `${network.caipId}-${address}`;
           const byId = priceData[tokenId];
 

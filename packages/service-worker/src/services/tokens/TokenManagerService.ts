@@ -10,13 +10,14 @@ import { SettingsService } from '../settings/SettingsService';
 import ERC20 from '@openzeppelin/contracts/build/contracts/ERC20.json';
 import { JsonRpcBatchInternal } from '@avalabs/core-wallets-sdk';
 import xss from 'xss';
-import { getProviderForNetwork } from '@core/common';
+import { getProviderForNetwork, normalizeTokenAddress } from '@core/common';
 import { EnsureDefined, NetworkWithCaipId } from '@core/types';
 import { tokenAggregatorApiClient } from '~/api-clients/clients';
 import { getV2Tokens, postV1TokenLookup } from '~/api-clients/token-aggregator';
 import type { NetworkTokensByCaip2Response } from '~/api-clients/token-aggregator';
 import {
   mapApiTokenToContractToken,
+  mapTokenInfoToContractToken,
   NetworkContractTokenWithVerified,
 } from './utils/mapApiToken';
 
@@ -41,6 +42,8 @@ export class TokenManagerService {
   // because wallet_watchAsset is unrestricted, so any page can trigger these.
   #tokenLookupCache = new Map<string, boolean>();
   #tokenLookupInFlight = new Map<string, Promise<boolean>>();
+
+  #tokenDetailsCache = new Map<string, NetworkContractTokenWithVerified>();
 
   constructor(
     private settingsService: SettingsService,
@@ -199,6 +202,94 @@ export class TokenManagerService {
     });
 
     return { tokens, currentPage, totalPages };
+  }
+
+  async lookupTokens(
+    caip2Id: string,
+    addresses: string[],
+  ): Promise<{
+    tokens: NetworkContractTokenWithVerified[];
+    failedAddresses: string[];
+  }> {
+    const requested = new Map(
+      addresses.map((address) => [
+        normalizeTokenAddress(address, caip2Id),
+        address,
+      ]),
+    );
+    const found: NetworkContractTokenWithVerified[] = [];
+    const missing: string[] = [];
+
+    for (const [normalized, address] of requested) {
+      const cached = this.#tokenDetailsCache.get(`${caip2Id}:${normalized}`);
+
+      if (cached) {
+        found.push(cached);
+      } else {
+        missing.push(address);
+      }
+    }
+
+    if (missing.length === 0) {
+      return { tokens: found, failedAddresses: [] };
+    }
+
+    // The aggregator client has no default timeout, so bound the request and
+    // abort a hung connection rather than letting it stall the caller forever.
+    const controller = new AbortController();
+    const timeout = setTimeout(
+      () => controller.abort(),
+      TOKEN_LOOKUP_TIMEOUT_MS,
+    );
+
+    const response = await postV1TokenLookup<true>({
+      client: tokenAggregatorApiClient,
+      throwOnError: true,
+      signal: controller.signal,
+      body: { tokens: missing.map((address) => ({ caip2Id, address })) },
+    })
+      .catch((err) => {
+        if (found.length === 0) {
+          throw err;
+        }
+
+        return null;
+      })
+      .finally(() => clearTimeout(timeout));
+
+    if (!response) {
+      return { tokens: found, failedAddresses: missing };
+    }
+
+    // The schema doesn't specify the response keys, so addresses are matched
+    // via `platforms` first; `${caip2Id}-${address}` parsing is only a fallback.
+    const keyPrefix = `${caip2Id}-`;
+    for (const [key, info] of Object.entries(response.data?.data ?? {})) {
+      const platformAddress = info.platforms?.[caip2Id];
+      const address =
+        platformAddress &&
+        requested.has(normalizeTokenAddress(platformAddress, caip2Id))
+          ? platformAddress
+          : key.startsWith(keyPrefix)
+            ? key.slice(keyPrefix.length)
+            : undefined;
+
+      if (!address || !requested.has(normalizeTokenAddress(address, caip2Id))) {
+        continue;
+      }
+
+      const mapped = mapTokenInfoToContractToken(info, caip2Id, address);
+
+      if (mapped) {
+        this.#tokenDetailsCache.set(
+          `${caip2Id}:${normalizeTokenAddress(address, caip2Id)}`,
+          mapped,
+        );
+        found.push(mapped);
+      }
+    }
+
+    return { tokens: found, failedAddresses: [] };
   }
 
   async isTokenAvailable(
