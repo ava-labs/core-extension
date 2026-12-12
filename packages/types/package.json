@@ -6,7 +6,7 @@
   "devDependencies": {
     "@avalabs/fusion-sdk": "0.0.0-fix-CP-15193-parallel-service--20261130121423",
     "fireblocks-sdk": "5.20.0",
-    "joi": "17.7.0",
+    "joi": "17.13.9",
     "jose": "4.15.5"
   },
   "files": [
