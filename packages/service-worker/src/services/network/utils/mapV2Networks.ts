@@ -1,4 +1,5 @@
 import { NetworkVMType } from '@avalabs/core-chains-sdk';
+import { getSolanaRpcUrl } from '@core/common';
 import { ChainList, Network } from '@core/types';
 import type { NetworkListV2Response } from '~/api-clients/token-aggregator';
 
@@ -8,13 +9,21 @@ type ApiNetwork = ApiNetworks[string];
 const isKnownVmType = (vmName: string): vmName is NetworkVMType =>
   (Object.values(NetworkVMType) as string[]).includes(vmName);
 
+// Solana RPC URLs are derived from the chain ID wherever a provider is built,
+// so the API may legitimately return them as null.
+const resolveRpcUrl = (api: ApiNetwork): string | null =>
+  api.rpcUrl ??
+  (api.vmName === NetworkVMType.SVM ? getSolanaRpcUrl(api) : null);
+
 const toNetwork = (api: ApiNetwork): Network | undefined => {
+  const rpcUrl = resolveRpcUrl(api);
+
   // A network without an RPC URL or native token can't be used here. The
   // Avalanche X/P-Chains (which come back with a null rpcUrl) are injected
   // from local config instead, so skipping them is expected. An unrecognized
   // vmName is a free-form string from the API that would slip past typing and
   // break VM-specific logic downstream, so skip those too.
-  if (!api.rpcUrl || !api.networkToken || !isKnownVmType(api.vmName)) {
+  if (!rpcUrl || !api.networkToken || !isKnownVmType(api.vmName)) {
     return undefined;
   }
 
@@ -23,7 +32,7 @@ const toNetwork = (api: ApiNetwork): Network | undefined => {
     chainName: api.chainName,
     caip2Id: api.caip2Id,
     vmName: api.vmName,
-    rpcUrl: api.rpcUrl,
+    rpcUrl,
     wsUrl: api.wsUrl ?? undefined,
     isTestnet: api.isTestnet,
     explorerUrl: api.explorerUrl,
