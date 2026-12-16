@@ -1,4 +1,4 @@
-import { NetworkVMType } from '@avalabs/core-chains-sdk';
+import { ChainId, NetworkVMType } from '@avalabs/core-chains-sdk';
 import { mapV2NetworksToChainList } from './mapV2Networks';
 
 const apiNetwork = (overrides: Record<string, unknown> = {}) => ({
@@ -103,6 +103,40 @@ describe('mapV2NetworksToChainList', () => {
     });
 
     expect(Object.keys(result)).toEqual(['43114']);
+  });
+
+  it('falls back to the locally resolved rpc url for Solana networks', () => {
+    const result = mapV2NetworksToChainList({
+      'solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1': apiNetwork({
+        chainId: ChainId.SOLANA_DEVNET_ID,
+        chainName: 'Solana (Devnet)',
+        caip2Id: 'solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1',
+        isTestnet: true,
+        rpcUrl: null,
+        vmName: 'SVM',
+      }) as any,
+    });
+
+    expect(result[ChainId.SOLANA_DEVNET_ID]).toMatchObject({
+      chainName: 'Solana (Devnet)',
+      vmName: NetworkVMType.SVM,
+      rpcUrl: 'https://api.devnet.solana.com',
+    });
+  });
+
+  it('keeps the API rpc url for Solana networks when present', () => {
+    const result = mapV2NetworksToChainList({
+      'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp': apiNetwork({
+        chainId: ChainId.SOLANA_MAINNET_ID,
+        caip2Id: 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp',
+        rpcUrl: 'https://solana.rpc',
+        vmName: 'SVM',
+      }) as any,
+    });
+
+    expect(result[ChainId.SOLANA_MAINNET_ID]?.rpcUrl).toBe(
+      'https://solana.rpc',
+    );
   });
 
   it('skips networks without a native token', () => {
