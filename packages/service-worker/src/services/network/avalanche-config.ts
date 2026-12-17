@@ -45,7 +45,12 @@ export const getXPExplorerUrl = (
   }
 
   // Normalize trailing slash so `<base>/<alias>-chain` always uses a single separator.
-  return `${(devnetExplorerUrl ?? '').replace(/\/+$/, '')}/${alias}-chain`;
+  let base = devnetExplorerUrl ?? '';
+  while (base.endsWith('/')) {
+    base = base.slice(0, -1);
+  }
+
+  return `${base}/${alias}-chain`;
 };
 
 export const getXPChainId = (type: AvalancheNetworkType, alias: 'p' | 'x') => {
