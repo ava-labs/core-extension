@@ -1,5 +1,4 @@
 import { WalletType } from '@avalabs/types';
-import { Monitoring, signUpForNewsletter } from '@core/common';
 import type {
   GetIsOnboardedHandler,
   LedgerOnboardingHandler,
@@ -73,10 +72,6 @@ const OnboardingContext = createContext<{
   isSeedlessMfaRequired: boolean;
   setIsSeedlessMfaRequired: Dispatch<SetStateAction<boolean>>;
   setOnboardingWalletType: Dispatch<SetStateAction<WalletType | undefined>>;
-  newsletterEmail: string;
-  setNewsletterEmail: Dispatch<SetStateAction<string>>;
-  isNewsletterEnabled: boolean;
-  setIsNewsletterEnabled: Dispatch<SetStateAction<boolean>>;
   onboardingWalletType: WalletType | undefined;
   numberOfAccountsToCreate: number;
   setNumberOfAccountsToCreate: Dispatch<SetStateAction<number>>;
@@ -111,8 +106,6 @@ export function OnboardingContextProvider({
 
   const [password, setPassword] = useState('');
 
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [isNewsletterEnabled, setIsNewsletterEnabled] = useState(false);
   const [walletName, setWalletName] = useState<string>('');
 
   const [analyticsConsent, setAnalyticsConsent] = useState<boolean | undefined>(
@@ -175,8 +168,6 @@ export function OnboardingContextProvider({
     setWalletName('');
     setIsSeedlessMfaRequired(false);
     setOnboardingWalletType(undefined);
-    setIsNewsletterEnabled(false);
-    setNewsletterEmail('');
     setNumberOfAccountsToCreate(0);
     setAddressPublicKeys([]);
     setExtendedPublicKeys([]);
@@ -372,30 +363,8 @@ export function OnboardingContextProvider({
 
       setSubmitInProgress(true);
       handler()
-        .then(async () => {
+        .then(() => {
           capture('OnboardingSubmitSucceeded', { walletType });
-
-          if (isNewsletterEnabled) {
-            try {
-              await signUpForNewsletter({ email: newsletterEmail });
-              capture('NewsletterSignupSuccess');
-            } catch (ex: any) {
-              const rawMessage = ex.message
-                ? String(ex.message)
-                : 'Failed to sign up for newsletter';
-              const sanitizedMessage = rawMessage.replace(
-                new RegExp(newsletterEmail, 'g'),
-                '<user-email>',
-              );
-
-              Monitoring.sentryCaptureException(
-                new Error(sanitizedMessage),
-                Monitoring.SentryExceptionTypes.ONBOARDING,
-              );
-              capture('NewsletterSignupFailure');
-            }
-          }
-
           resetStates();
           postSubmitHandler();
         })
@@ -422,9 +391,7 @@ export function OnboardingContextProvider({
       submitLedger,
       capture,
       walletType,
-      isNewsletterEnabled,
       resetStates,
-      newsletterEmail,
       onError,
       t,
     ],
@@ -439,12 +406,8 @@ export function OnboardingContextProvider({
       value={{
         onboardingState,
         nextPhase,
-        newsletterEmail,
-        isNewsletterEnabled,
-        setIsNewsletterEnabled,
         submitInProgress,
         setNextPhase,
-        setNewsletterEmail,
         setMnemonic,
         setXpub,
         setXpubXP,

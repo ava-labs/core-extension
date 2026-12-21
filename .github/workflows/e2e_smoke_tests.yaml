@@ -80,9 +80,6 @@ jobs:
           echo 'APPLE_OAUTH_REDIRECT_URL="${{ secrets.DEV_APPLE_OAUTH_REDIRECT_URL }}"' >> .env.dev
           echo 'CUBESIGNER_ENV="${{ secrets.DEV_CUBESIGNER_ENV }}"' >> .env.dev
           echo 'SEEDLESS_FIDO_IDENTITY_URL="${{ secrets.DEV_SEEDLESS_FIDO_IDENTITY_URL }}"' >> .env.dev
-          echo 'NEWSLETTER_BASE_URL="${{ secrets.DEV_NEWSLETTER_BASE_URL }}"' >> .env.dev
-          echo 'NEWSLETTER_PORTAL_ID="${{ secrets.DEV_NEWSLETTER_PORTAL_ID }}"' >> .env.dev
-          echo 'NEWSLETTER_FORM_ID="${{ secrets.DEV_NEWSLETTER_FORM_ID }}"' >> .env.dev
           echo 'FIREBASE_CONFIG="${{ secrets.DEV_FIREBASE_CONFIG }}"' >> .env.dev
           echo 'ID_SERVICE_URL="${{ secrets.DEV_ID_SERVICE_URL }}"' >> .env.dev
           echo 'GASLESS_SERVICE_URL="${{ secrets.DEV_GASLESS_SERVICE_URL }}"' >> .env.dev
