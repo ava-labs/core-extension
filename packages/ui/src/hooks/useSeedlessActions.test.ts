@@ -1,6 +1,11 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { useHistory } from 'react-router-dom';
-import { getOidcClient, requestOidcAuth } from '@core/common';
+import {
+  approveSeedlessRegistration,
+  getOidcClient,
+  requestOidcAuth,
+  SeedlessRegistartionResult,
+} from '@core/common';
 import { SeedlessAuthProvider } from '@core/types';
 
 import {
@@ -17,6 +22,13 @@ jest.mock('../contexts', () => ({
 }));
 
 jest.mock('@core/common', () => ({
+  approveSeedlessRegistration: jest.fn(),
+  SeedlessRegistartionResult: {
+    ALREADY_REGISTERED: 'ALREADY_REGISTERED',
+    APPROVED: 'APPROVED',
+    ERROR: 'ERROR',
+    SIGNUPS_CLOSED: 'SIGNUPS_CLOSED',
+  },
   getOidcClient: jest.fn(),
   getOrgId: jest.fn(),
   getSignerSession: jest.fn(),
@@ -57,14 +69,10 @@ describe('hooks/useSeedlessActions', () => {
   const setOidcToken = jest.fn();
   const setUserId = jest.fn();
   const setIsSeedlessMfaRequired = jest.fn();
-  const setNewsletterEmail = jest.fn();
-  const fetchSpy = jest.fn();
-  const realFetch = global.fetch;
 
   beforeEach(() => {
     jest.resetAllMocks();
 
-    global.fetch = fetchSpy;
     jest.mocked(useAnalyticsContext).mockReturnValue({ capture } as any);
     jest
       .mocked(useFeatureFlagContext)
@@ -75,16 +83,11 @@ describe('hooks/useSeedlessActions', () => {
       oidcToken: '',
       setUserId,
       setIsSeedlessMfaRequired,
-      setNewsletterEmail,
     } as any);
     jest.mocked(useHistory).mockReturnValue({ push } as any);
     jest.mocked(getOidcClient).mockReturnValue({ identityProve } as any);
     jest.mocked(requestOidcAuth).mockResolvedValue({ mfaSessionInfo } as any);
     getOidcToken.mockResolvedValue('oidc-token');
-  });
-
-  afterAll(() => {
-    global.fetch = realFetch;
   });
 
   const signIn = async (
@@ -99,34 +102,80 @@ describe('hooks/useSeedlessActions', () => {
   const renderActions = () =>
     renderHook(() => useSeedlessActions({ onError, urls: URLS }));
 
-  it('reports closed signups and does nothing else when the account has no wallet', async () => {
+  it('shows the card when the backend reports signups are closed', async () => {
     identityProve.mockResolvedValue(PROOF_WITHOUT_WALLET);
+    jest
+      .mocked(approveSeedlessRegistration)
+      .mockResolvedValue(SeedlessRegistartionResult.SIGNUPS_CLOSED);
     const { result } = renderActions();
 
     await signIn(result.current.signIn);
 
+    expect(approveSeedlessRegistration).toHaveBeenCalledTimes(1);
+    expect(approveSeedlessRegistration).toHaveBeenCalledWith(
+      PROOF_WITHOUT_WALLET,
+      true,
+    );
     expect(onSignupsClosed).toHaveBeenCalledTimes(1);
     expect(capture).toHaveBeenCalledWith('SeedlessSignInFailed', {
       provider: SeedlessAuthProvider.Google,
       reason: 'SIGNUPS_CLOSED',
     });
     expect(capture).toHaveBeenCalledTimes(1);
-    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(setOidcToken).toHaveBeenLastCalledWith('');
     expect(requestOidcAuth).not.toHaveBeenCalled();
-    expect(setOidcToken).not.toHaveBeenCalled();
     expect(setUserId).not.toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
     expect(onError).not.toHaveBeenCalled();
   });
 
-  it('sends an existing account without MFA to MFA setup', async () => {
+  it('still registers a new account while the backend approves signups', async () => {
+    identityProve.mockResolvedValue(PROOF_WITHOUT_WALLET);
+    jest
+      .mocked(approveSeedlessRegistration)
+      .mockResolvedValue(SeedlessRegistartionResult.APPROVED);
+    const { result } = renderActions();
+
+    await signIn(result.current.signIn);
+
+    expect(setOidcToken).toHaveBeenLastCalledWith('oidc-token');
+    expect(setUserId).toHaveBeenCalledWith('sub');
+    expect(capture).toHaveBeenCalledWith(
+      'OnboardingSeedlessRegistrationRequired',
+    );
+    expect(push).toHaveBeenCalledWith('/setup');
+    expect(onSignupsClosed).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    SeedlessRegistartionResult.ERROR,
+    SeedlessRegistartionResult.ALREADY_REGISTERED,
+  ])(
+    'shows the generic error, not the card, when registration returns %s',
+    async (registrationResult) => {
+      identityProve.mockResolvedValue(PROOF_WITHOUT_WALLET);
+      jest
+        .mocked(approveSeedlessRegistration)
+        .mockResolvedValue(registrationResult);
+      const { result } = renderActions();
+
+      await signIn(result.current.signIn);
+
+      expect(onError).toHaveBeenCalledWith('Seedless login error');
+      expect(onSignupsClosed).not.toHaveBeenCalled();
+      expect(push).not.toHaveBeenCalled();
+    },
+  );
+
+  it('sends an existing account without MFA to MFA setup without registering', async () => {
     identityProve.mockResolvedValue(PROOF_WITHOUT_MFA);
     mfaSessionInfo.mockReturnValue(undefined);
     const { result } = renderActions();
 
     await signIn(result.current.signIn);
 
-    expect(setOidcToken).toHaveBeenCalledWith('oidc-token');
+    expect(setOidcToken).toHaveBeenLastCalledWith('oidc-token');
     expect(setIsSeedlessMfaRequired).toHaveBeenCalledWith(false);
     expect(setUserId).toHaveBeenCalledWith('sub');
     expect(capture).toHaveBeenCalledWith(
@@ -134,10 +183,10 @@ describe('hooks/useSeedlessActions', () => {
     );
     expect(push).toHaveBeenCalledWith('/setup');
     expect(onSignupsClosed).not.toHaveBeenCalled();
-    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(approveSeedlessRegistration).not.toHaveBeenCalled();
   });
 
-  it('sends an existing account with MFA to MFA login', async () => {
+  it('sends an existing account with MFA to MFA login without registering', async () => {
     identityProve.mockResolvedValue(PROOF_WITH_MFA);
     mfaSessionInfo.mockReturnValue({});
     const { result } = renderActions();
@@ -148,6 +197,7 @@ describe('hooks/useSeedlessActions', () => {
     expect(capture).toHaveBeenCalledWith('OnboardingSeedlessLoginRequired');
     expect(push).toHaveBeenCalledWith('/login');
     expect(onSignupsClosed).not.toHaveBeenCalled();
+    expect(approveSeedlessRegistration).not.toHaveBeenCalled();
   });
 
   it('shows the generic error when the provider popup is cancelled', async () => {
@@ -161,6 +211,7 @@ describe('hooks/useSeedlessActions', () => {
       provider: SeedlessAuthProvider.Google,
     });
     expect(onSignupsClosed).not.toHaveBeenCalled();
+    expect(approveSeedlessRegistration).not.toHaveBeenCalled();
   });
 
   it('shows the generic error when the identity proof request fails', async () => {
@@ -174,8 +225,11 @@ describe('hooks/useSeedlessActions', () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it('reports closed signups for an Apple login without a wallet', async () => {
+  it('shows the card for an Apple login when the backend reports signups are closed', async () => {
     identityProve.mockResolvedValue(PROOF_WITHOUT_WALLET);
+    jest
+      .mocked(approveSeedlessRegistration)
+      .mockResolvedValue(SeedlessRegistartionResult.SIGNUPS_CLOSED);
     const { result } = renderActions();
 
     await signIn(result.current.signIn, SeedlessAuthProvider.Apple);
@@ -189,9 +243,14 @@ describe('hooks/useSeedlessActions', () => {
 
   it('signs an existing account in after a closed-signups attempt', async () => {
     identityProve.mockResolvedValueOnce(PROOF_WITHOUT_WALLET);
+    jest
+      .mocked(approveSeedlessRegistration)
+      .mockResolvedValue(SeedlessRegistartionResult.SIGNUPS_CLOSED);
     const { result } = renderActions();
 
     await signIn(result.current.signIn);
+
+    expect(setOidcToken).toHaveBeenLastCalledWith('');
 
     identityProve.mockResolvedValueOnce(PROOF_WITH_MFA);
     mfaSessionInfo.mockReturnValue({});
@@ -200,8 +259,8 @@ describe('hooks/useSeedlessActions', () => {
     await signIn(result.current.signIn);
 
     expect(onSignupsClosed).toHaveBeenCalledTimes(1);
-    expect(setOidcToken).toHaveBeenCalledTimes(1);
-    expect(setOidcToken).toHaveBeenCalledWith('second-token');
+    expect(approveSeedlessRegistration).toHaveBeenCalledTimes(1);
+    expect(setOidcToken).toHaveBeenLastCalledWith('second-token');
     expect(push).toHaveBeenCalledTimes(1);
     expect(push).toHaveBeenCalledWith('/login');
   });

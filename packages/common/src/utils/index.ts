@@ -2,6 +2,7 @@ export * from './account';
 export * from './accounts';
 export * from './actions/getUpdatedActionData';
 export * from './address';
+export * from './approveSeedlessRegistration';
 export * from './array';
 export * from './assertions';
 export * from './balance';
