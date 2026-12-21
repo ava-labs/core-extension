@@ -66,6 +66,7 @@ export const ProvideWalletDetailsScreen: FC<
     <>
       <Stack
         pb={1.5}
+        flexGrow={1}
         overflow="auto"
         sx={{
           '&::-webkit-scrollbar': {
@@ -82,11 +83,7 @@ export const ProvideWalletDetailsScreen: FC<
             'A few more details are needed before getting any further with your wallet creation',
           )}
         </FullscreenModalDescription>
-        <FullscreenModalContent
-          sx={{ overflow: 'unset' }}
-          gap={2}
-          justifyContent="space-between"
-        >
+        <FullscreenModalContent sx={{ overflow: 'unset' }} gap={2}>
           <WalletNameSection />
           <PasswordSection onValidityChange={onPasswordValidityChange} />
           <AirdropSection />
