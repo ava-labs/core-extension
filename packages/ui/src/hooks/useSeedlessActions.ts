@@ -1,23 +1,19 @@
 import { useAnalyticsContext } from '../contexts';
-import { useFeatureFlagContext } from '../contexts';
 import { useOnboardingContext } from '../contexts';
 import {
   AuthErrorCode,
   FIDOApiEndpoint,
-  FeatureGates,
   KeyType,
   RecoveryMethodTypes,
   SeedlessAuthProvider,
 } from '@core/types';
 import {
-  approveSeedlessRegistration,
   getOidcClient,
   getOrgId,
   getSignerSession,
   getSignerToken,
   launchFidoFlow,
   requestOidcAuth,
-  SeedlessRegistartionResult,
 } from '@core/common';
 import { SignerSession, TotpChallenge } from '@cubist-labs/cubesigner-sdk';
 import {
@@ -35,6 +31,7 @@ type GetAuthButtonCallbackOptions = {
   setIsLoading: Dispatch<SetStateAction<boolean>>;
   getOidcToken: OidcTokenGetter;
   provider: SeedlessAuthProvider;
+  onSignupsClosed: () => void;
 };
 
 const TOTP_ISSUER: string = 'Core';
@@ -86,7 +83,6 @@ export function useSeedlessActions({
   const [totpChallenge, setTotpChallenge] = useState<TotpChallenge>();
   const [mfaSession, setMfaSession] = useState<SignerSession | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
-  const { featureFlags } = useFeatureFlagContext();
 
   useEffect(() => {
     if (!errorMessage || preferErrorCode) {
@@ -96,39 +92,41 @@ export function useSeedlessActions({
   }, [errorMessage, onError, preferErrorCode]);
 
   const handleOidcToken = useCallback(
-    async (idToken) => {
-      setOidcToken(idToken);
-
+    async (
+      idToken: string,
+      provider: SeedlessAuthProvider,
+      onSignupsClosed: () => void,
+    ) => {
       const oidcClient = getOidcClient(idToken);
       const identity = await oidcClient.identityProve();
 
+      // Signups are closed: only an account that already exists in the
+      // CubeSigner org carries user_info on its identity proof.
       if (!identity.user_info) {
-        const result = await approveSeedlessRegistration(
-          identity,
-          !featureFlags[FeatureGates.SEEDLESS_OPTIONAL_MFA],
-        );
-
-        if (result !== SeedlessRegistartionResult.APPROVED) {
-          onError(t('Seedless login error'));
-          return;
-        }
-      } else {
-        // If the user already has an account, it's possible that the
-        // account was created before we made MFA optional, but the user
-        // then resigned from following through (e.g. didn't know how to
-        // use MFA yet). So now we're in a situation where we need to use
-        // the user's OIDC token to get the information about their
-        // CubeSigner account and see if it has an MFA policy set.
-        const oidcAuth = await requestOidcAuth(idToken);
-        const mfaSessionInfo = oidcAuth.mfaSessionInfo();
-
-        // We set the policy to undefined when MFA is optional.
-        setIsSeedlessMfaRequired(typeof mfaSessionInfo !== 'undefined');
+        capture('SeedlessSignInFailed', {
+          provider,
+          reason: 'SIGNUPS_CLOSED',
+        });
+        onSignupsClosed();
+        return;
       }
+
+      setOidcToken(idToken);
+
+      // It's possible that the account was created before we made MFA
+      // optional, but the user then resigned from following through
+      // (e.g. didn't know how to use MFA yet). So now we're in a situation
+      // where we need to use the user's OIDC token to get the information
+      // about their CubeSigner account and see if it has an MFA policy set.
+      const oidcAuth = await requestOidcAuth(idToken);
+      const mfaSessionInfo = oidcAuth.mfaSessionInfo();
+
+      // We set the policy to undefined when MFA is optional.
+      setIsSeedlessMfaRequired(typeof mfaSessionInfo !== 'undefined');
 
       setUserId(identity.identity?.sub);
 
-      if ((identity.user_info?.configured_mfa ?? []).length === 0) {
+      if ((identity.user_info.configured_mfa ?? []).length === 0) {
         capture('OnboardingSeedlessRegistrationRequired');
         history.push(urls.mfaSetup);
       } else {
@@ -141,10 +139,7 @@ export function useSeedlessActions({
       setOidcToken,
       setUserId,
       setIsSeedlessMfaRequired,
-      t,
       history,
-      featureFlags,
-      onError,
       urls,
     ],
   );
@@ -154,10 +149,11 @@ export function useSeedlessActions({
       setIsLoading,
       getOidcToken,
       provider,
+      onSignupsClosed,
     }: GetAuthButtonCallbackOptions) => {
       setIsLoading(true);
       getOidcToken()
-        .then(handleOidcToken)
+        .then((idToken) => handleOidcToken(idToken, provider, onSignupsClosed))
         .catch(() => {
           capture('SeedlessSignInFailed', { provider });
           onError(t('Seedless login error'));

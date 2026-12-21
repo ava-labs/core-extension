@@ -50,12 +50,12 @@ Scopes can be configured, e.g: only allow new user and key creation, but don't a
 
 ## Onboarding flow
 
-The onboarding flow requires communication with both the Core seedless backend and with CubeSigner.
+The onboarding flow authenticates against CubeSigner. New seedless signups are closed, so onboarding signs in accounts that already have a seedless wallet and no longer asks the Core seedless backend to register users.
 
 1. Extension acquires OIDC from Authentication provider
-2. Extension get a Proof of authentication from CubeSigner. This step is required to avoid sending OIDC tokens to our backend directly.
-3. Core Backend verifies the Proof. After verification, it creates the users and the keys for the first account if the user does not exists yet.
-4. For new users, extension exchanges the OIDC token for a signer session token and prompts the user to configure MFA options.
+2. Extension gets a Proof of authentication from CubeSigner.
+3. A Proof without `user_info` means the account has no seedless wallet. The extension shows the "Social login unavailable" screen and stops there. It does not register the user.
+4. For existing users with no MFA method configured, extension exchanges the OIDC token for a signer session token and prompts the user to configure MFA options.
 5. For existing users, the extension prompts the user to use the previously configured MFA device and exchanges the OIDC token for a signer session token.
 6. Using the session token, extension configures the account list and initializes the seedless wallet.
 
