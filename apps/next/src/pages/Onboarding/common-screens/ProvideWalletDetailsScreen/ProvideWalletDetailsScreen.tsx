@@ -2,7 +2,6 @@ import { Stack, styled } from '@avalabs/k2-alpine';
 import { FC, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { isNewsletterConfigured } from '@core/common';
 import { useKeyboardShortcuts } from '@core/ui';
 
 import {
@@ -16,14 +15,12 @@ import { OnboardingScreenProps } from '@/pages/Onboarding/types';
 
 import { NavButton } from '../../components/NavButton';
 import { AirdropSection } from './components/AirdropSection';
-import { MarketingAgreementSection } from './components/MarketingAgreementSection';
 import { PasswordSection } from './components/PasswordSection';
 import { TermsAgreementSection } from './components/TermsAgreementSection';
 import { WalletNameSection } from './components/WalletNameSection';
 
 type SectionsValidity = {
   password: boolean;
-  newsletter: boolean;
   terms: boolean;
 };
 
@@ -44,19 +41,12 @@ export const ProvideWalletDetailsScreen: FC<
 
   const [sectionsValidity, setSectionsValidity] = useState<SectionsValidity>({
     password: false,
-    newsletter: true,
     terms: false,
   });
 
   const onPasswordValidityChange = useCallback(
     (isValid: boolean) =>
       setSectionsValidity((prev) => ({ ...prev, password: isValid })),
-    [],
-  );
-
-  const onNewsletterValidityChange = useCallback(
-    (isValid: boolean) =>
-      setSectionsValidity((prev) => ({ ...prev, newsletter: isValid })),
     [],
   );
 
@@ -100,11 +90,6 @@ export const ProvideWalletDetailsScreen: FC<
           <WalletNameSection />
           <PasswordSection onValidityChange={onPasswordValidityChange} />
           <AirdropSection />
-          {isNewsletterConfigured() && (
-            <MarketingAgreementSection
-              onValidityChange={onNewsletterValidityChange}
-            />
-          )}
         </FullscreenModalContent>
       </Stack>
       <FooterSection py={2} {...keyboardHandlers}>

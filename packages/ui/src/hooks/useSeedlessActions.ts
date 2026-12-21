@@ -80,7 +80,6 @@ export function useSeedlessActions({
     oidcToken,
     setUserId,
     setIsSeedlessMfaRequired,
-    setNewsletterEmail,
   } = useOnboardingContext();
   const history = useHistory();
   const { t } = useTranslation();
@@ -128,7 +127,6 @@ export function useSeedlessActions({
       }
 
       setUserId(identity.identity?.sub);
-      setNewsletterEmail(identity.email ?? '');
 
       if ((identity.user_info?.configured_mfa ?? []).length === 0) {
         capture('OnboardingSeedlessRegistrationRequired');
@@ -143,7 +141,6 @@ export function useSeedlessActions({
       setOidcToken,
       setUserId,
       setIsSeedlessMfaRequired,
-      setNewsletterEmail,
       t,
       history,
       featureFlags,
