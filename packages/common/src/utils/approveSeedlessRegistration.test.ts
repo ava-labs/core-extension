@@ -62,4 +62,14 @@ describe('src/pages/Onboarding/utils/approveSeedlessRegistration', () => {
     );
     expect(result).toBe(SeedlessRegistartionResult.APPROVED);
   });
+  it('should return `SIGNUPS_CLOSED` when the backend closes signups', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      json: jest.fn().mockResolvedValue({ message: 'SIGNUPS_CLOSED' }),
+    });
+    const result = await approveSeedlessRegistration(
+      {} as IdentityProof,
+      false,
+    );
+    expect(result).toBe(SeedlessRegistartionResult.SIGNUPS_CLOSED);
+  });
 });

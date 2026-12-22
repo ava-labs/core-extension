@@ -35,6 +35,7 @@ type GetAuthButtonCallbackOptions = {
   setIsLoading: Dispatch<SetStateAction<boolean>>;
   getOidcToken: OidcTokenGetter;
   provider: SeedlessAuthProvider;
+  onSignupsClosed: () => void;
 };
 
 const TOTP_ISSUER: string = 'Core';
@@ -96,7 +97,11 @@ export function useSeedlessActions({
   }, [errorMessage, onError, preferErrorCode]);
 
   const handleOidcToken = useCallback(
-    async (idToken) => {
+    async (
+      idToken: string,
+      provider: SeedlessAuthProvider,
+      onSignupsClosed: () => void,
+    ) => {
       setOidcToken(idToken);
 
       const oidcClient = getOidcClient(idToken);
@@ -107,6 +112,18 @@ export function useSeedlessActions({
           identity,
           !featureFlags[FeatureGates.SEEDLESS_OPTIONAL_MFA],
         );
+
+        // The backend has closed new signups. Tell the user why, instead
+        // of showing the generic error.
+        if (result === SeedlessRegistartionResult.SIGNUPS_CLOSED) {
+          setOidcToken('');
+          capture('SeedlessSignInFailed', {
+            provider,
+            reason: 'SIGNUPS_CLOSED',
+          });
+          onSignupsClosed();
+          return;
+        }
 
         if (result !== SeedlessRegistartionResult.APPROVED) {
           onError(t('Seedless login error'));
@@ -154,10 +171,11 @@ export function useSeedlessActions({
       setIsLoading,
       getOidcToken,
       provider,
+      onSignupsClosed,
     }: GetAuthButtonCallbackOptions) => {
       setIsLoading(true);
       getOidcToken()
-        .then(handleOidcToken)
+        .then((idToken) => handleOidcToken(idToken, provider, onSignupsClosed))
         .catch(() => {
           capture('SeedlessSignInFailed', { provider });
           onError(t('Seedless login error'));
