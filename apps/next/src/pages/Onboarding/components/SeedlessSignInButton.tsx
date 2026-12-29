@@ -10,6 +10,7 @@ import {
 import { authenticateWithApple, authenticateWithGoogle } from '@core/common';
 
 import { SEEDLESS_ACTIONS_OPTIONS } from '../config';
+import { SocialLoginUnavailableModal } from './SocialLoginUnavailableModal';
 
 type SeedlessSignInButtonProps = Omit<ButtonProps, 'loading' | 'onClick'> & {
   provider: SeedlessAuthProvider;
@@ -36,25 +37,33 @@ export const SeedlessSignInButton: FC<SeedlessSignInButtonProps> = ({
   const { signIn } = useSeedlessActions(SEEDLESS_ACTIONS_OPTIONS);
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isUnavailableOpen, setIsUnavailableOpen] = useState(false);
 
   return (
-    <Button
-      fullWidth
-      data-testid={`create-wallet-${provider}-button`}
-      color="primary"
-      variant="contained"
-      size="large"
-      onClick={() => {
-        capture(EVENT_NAMES[provider]);
-        setAuthProvider(provider);
-        signIn({
-          setIsLoading,
-          getOidcToken: OIDC_STRATEGY[provider],
-          provider,
-        });
-      }}
-      loading={isLoading}
-      {...buttonProps}
-    />
+    <>
+      <Button
+        fullWidth
+        data-testid={`create-wallet-${provider}-button`}
+        color="primary"
+        variant="contained"
+        size="large"
+        onClick={() => {
+          capture(EVENT_NAMES[provider]);
+          setAuthProvider(provider);
+          signIn({
+            setIsLoading,
+            getOidcToken: OIDC_STRATEGY[provider],
+            provider,
+            onSignupsClosed: () => setIsUnavailableOpen(true),
+          });
+        }}
+        loading={isLoading}
+        {...buttonProps}
+      />
+      <SocialLoginUnavailableModal
+        open={isUnavailableOpen}
+        onClose={() => setIsUnavailableOpen(false)}
+      />
+    </>
   );
 };

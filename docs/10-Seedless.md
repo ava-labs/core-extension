@@ -55,6 +55,7 @@ The onboarding flow requires communication with both the Core seedless backend a
 1. Extension acquires OIDC from Authentication provider
 2. Extension get a Proof of authentication from CubeSigner. This step is required to avoid sending OIDC tokens to our backend directly.
 3. Core Backend verifies the Proof. After verification, it creates the users and the keys for the first account if the user does not exists yet.
+   - When the backend closes new seedless signups, it responds to `/v1/register` with `{ "message": "SIGNUPS_CLOSED" }` instead of creating the user. The extension then shows the "Social login unavailable" screen and stops. Existing users are not affected, because the extension only calls `/v1/register` when the Proof carries no `user_info`.
 4. For new users, extension exchanges the OIDC token for a signer session token and prompts the user to configure MFA options.
 5. For existing users, the extension prompts the user to use the previously configured MFA device and exchanges the OIDC token for a signer session token.
 6. Using the session token, extension configures the account list and initializes the seedless wallet.
