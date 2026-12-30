@@ -21,18 +21,36 @@ export const LOGO_BY_ALIAS: Record<'p' | 'x', string> = {
   p: 'https://images.ctfassets.net/gcj8jwzm6086/42aMwoCLblHOklt6Msi6tm/b80574ddae50c0cebe904e0c09a60f00/pchain-square.svg',
 };
 
+const XP_EXPLORER_URLS: Record<
+  Exclude<AvalancheNetworkType, 'devnet'>,
+  Record<'p' | 'x', string>
+> = {
+  mainnet: {
+    p: 'https://build.avax.network/explorer/mainnet/p-chain',
+    x: 'https://build.avax.network/explorer/mainnet/x-chain',
+  },
+  testnet: {
+    p: 'https://build.avax.network/explorer/fuji/p-chain',
+    x: 'https://build.avax.network/explorer/fuji/x-chain',
+  },
+};
+
 export const getXPExplorerUrl = (
   type: AvalancheNetworkType,
   alias: 'p' | 'x',
   devnetExplorerUrl?: string,
 ) => {
-  const base =
-    type === 'devnet'
-      ? (devnetExplorerUrl ?? '')
-      : BASE_NETWORK_CONFIG_BY_TYPE[type].explorerUrl;
+  if (type !== 'devnet') {
+    return XP_EXPLORER_URLS[type][alias];
+  }
 
   // Normalize trailing slash so `<base>/<alias>-chain` always uses a single separator.
-  return `${base.replace(/\/+$/, '')}/${alias}-chain`;
+  let base = devnetExplorerUrl ?? '';
+  while (base.endsWith('/')) {
+    base = base.slice(0, -1);
+  }
+
+  return `${base}/${alias}-chain`;
 };
 
 export const getXPChainId = (type: AvalancheNetworkType, alias: 'p' | 'x') => {
